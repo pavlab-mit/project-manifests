@@ -43,3 +43,41 @@ synopsis = pHelmIvP is a behavior-based autonomous decision-making
   Interval Programming (IvP) model.  
 ```
 
+## Group files
+
+A .gfs file, a group file, contains information about on or more groups of manifests.
+This grouping will result in a group wiki page creation by manifest_wiki.
+It contains the following format, by example for MOOS-IvP:
+
+```bash
+//====================================================================
+module   = Helm Behaviors
+type     = group
+author   = Michael Benjamin
+contact  = mikerb@mit.edu, issues@moos-ivp.org
+org      = MIT
+
+synopsis = The IvP Helm is a behavior based architecture where missions are
+  comprised of one or more behaviors influencing the sequence of heading and
+  speed decisions (and depth if an underwater vehicle). This group of modules
+  comprises the behaviors presently distributed with the IvP Helm. 
+
+distro   = https://github.com/moos-ivp/moos-ivp.git
+group    = Helm Behaviors
+doc_url  = https://oceanai.mit.edu/ivpman
+
+//===================================================================
+module   = MOOS-IvP
+type     = group
+author   = Michael Benjamin
+contact  = mikerb@mit.edu
+org      = MIT
+
+synopsis = This group contains all modules in the MOOS-IvP release. All
+  MOOS apps, all behaviors, all command line utilities and all libraries.
+
+group    = MOOS-IvP  
+doc_url  = https://oceanai.mit.edu/ivpman/
+download = git clone https://github.com/moos-ivp/moos-ivp.git
+distro   = https://github.com/moos-ivp/moos-ivp.git
+```
