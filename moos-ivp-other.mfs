@@ -1,0 +1,116 @@
+//====================================================================
+module   = bngview
+
+type     = Graphical Engineering Tool
+author   = Michael Benjamin
+contact  = mikerb@mit.edu
+org      = MIT
+
+thumb = A GUI app rendering pair of vehicles and several geometric relationships
+
+depends = lib_tiff, lib_fltk, lib_mbutil, lib_ivpbuild, lib_ipfview,
+          lib_logutils, lib_logic, lib_genutil, lib_helmivp, lib_bhvutil,
+	  lib_behaviors-colregs, lib_behaviors-marine, lib_behaviors,
+	  lib_encounters, lib_marineview, lib_geometry, lib_ufield,
+	  lib_contacts, lib_apputil
+
+borndate = 200119
+doc_url  = Pending
+license  = Non-public
+group    = Engineering GUI
+distro   = moos-ivp.org
+
+synopsis = A GUI application that will render two vehicles (ownship
+ and contact), while displaying certain relative position information
+ such as range, bearing, relative bearing. It will also confirm key
+ Boolean relationships such as contact is aft of ownship, ownship is
+ port of contact etc. It will also calculate projected closest point
+ of approach, projected crossing geometries, e.g., contact will pass
+ on ownhip's port side and so on. Much functionality of the CPA engine
+ is rendered for development and verification in this tool.
+  
+
+//====================================================================
+module   = gridview
+
+type     = Graphical Engineering Tool
+author   = Michael Benjamin
+contact  = mikerb@mit.edu
+org      = MIT
+
+thumb = A GUI app for rendering a region/grid, and creating bathymetry map.
+
+depends = lib_tiff, lib_fltk, lib_mbutil, lib_contacts, lib_geometry,
+          lib_voronoi, lib_genpoly, lib_marineview
+
+borndate = 200417
+doc_url  = Pending
+license  = Non-public
+group    = Engineering GUI
+distro   = moos-ivp.org
+
+synopsis = The gridview utility renders a region given by a convex or
+  non-convex polygon. A set of grid cells can be over-laid on this
+  region. The user can adjust adjust the values inside grid cells and
+  save to file.  The original use for this tool was as a developmen
+  tool for handling a set of vertices constituting a non-convex
+  polygon and creating a set of convex polygons that cover the
+  non-convex polygon region.  The tool was dual-purposed to be a tool
+  for creating artificial bathymetry maps for a given region and grid.
+
+
+//====================================================================
+module   = voiview
+
+type     = Graphical Engineering Tool
+author   = Michael Benjamin
+contact  = mikerb@mit.edu
+org      = MIT
+
+thumb = A GUI app for rendering and testing Voronoi data structures and algorithms
+
+depends = lib_tiff, lib_fltk, lib_mbutil, lib_contacts, lib_geometry, lib_genutil,
+          lib_genpoly, lib_voronoi, lib_marineview
+
+borndate = 101222
+doc_url  = Pending
+license  = Non-public
+group    = Engineering GUI
+distro   = moos-ivp.org
+
+synopsis = The voiview utility renders a convex polygon with several
+  randomly placed interior vertices. It will render the Voronoi
+  distribution of the vertices and allow the user to step through
+  variants of Llyod's algorithm to move the vertices to a more
+  equitable distribution. The user may add or delete vertices and
+  re-calculate the distribution. This app exercises much of the
+  Voronoi library code used in the Voronoi based behaviors and apps,
+  with smaller overhead than full vehicle simulations.
+
+//====================================================================
+module   = obview
+
+type     = Graphical Engineering Tool
+author   = Michael Benjamin
+contact  = mikerb@mit.edu
+org      = MIT
+
+thumb = A GUI app for rendering and testing obstacle avoidance algorithms
+
+depends = lib_tiff, lib_fltk, lib_ivpcore, lib_mbutil, lib_ivpbuild, lib_ipfview,
+          lib_contacts, lib_geometry, lib_logutils, lib_logic, lib_genutil,
+	  lib_helmivp, lib_apputil, lib_bhvutil, lib_behaviors-colregs,
+	  lib_behaviors-marine, lib_behaviors, lib_encounters, lib_marineview
+
+borndate = 190906
+doc_url  = Pending
+license  = Non-public
+group    = Engineering GUI
+distro   = moos-ivp.org
+
+synopsis = The obview utility renders an obstacle and ship position
+  and allows the user to manipulate both and observe properties of
+  their relative position that are key to the AvoidObstacle
+  behavior. A pop- up window may also be opened to visualize the
+  objective function created by the AvoidObstacle behavior
+
