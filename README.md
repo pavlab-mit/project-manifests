@@ -124,5 +124,5 @@ files for one or more repos (b) add it to this repo directly if you have write
 permission, or submit a PR. Once it has been added/accepted, it will soon appear
 on the MOOS-IvP website pending approval of the moderators of this repo.
 
-See also: https://oceanai.mit.edu/moos-ivp/manifests-howto
+Important further guidance: https://oceanai.mit.edu/moos-ivp/manifests-howto
 
