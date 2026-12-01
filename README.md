@@ -11,7 +11,7 @@ updated as changes are made.
 # File tyes
 
 There are three file types, and the top-level of project manifests contains
-these three filetypes for various repos:
+these three filetypes for various repos. .mfs, .gfs, loc files:
 
 ```bash
 $ cd project-manifests
@@ -96,3 +96,33 @@ doc_url  = https://oceanai.mit.edu/ivpman/
 download = git clone https://github.com/moos-ivp/moos-ivp.git
 distro   = https://github.com/moos-ivp/moos-ivp.git
 ```
+## Lines of Code Files
+
+A .loc file, a line-of-code file, contains information for several modules,
+showing the lines of code, files (files of code, foc), and wkyrs as estimated
+by sloccount
+
+```bash
+$ cat moos-ivp.loc
+...
+module=pHelmIvP, loc=3613, foc=9, wkyrs=0.77
+module=pHostInfo, loc=624, foc=5, wkyrs=0.12
+module=pMapMarkers, loc=411, foc=5, wkyrs=0.08
+module=pMarinePIDV22, loc=447, foc=5, wkyrs=0.09
+module=pMarineViewer, loc=5009, foc=10, wkyrs=1.09
+module=pMissionEval, loc=655, foc=5, wkyrs=0.13
+module=pMissionHash, loc=291, foc=5, wkyrs=0.05
+module=pNodeReporter, loc=1203, foc=5, wkyrs=0.24
+module=pObstacleMgr, loc=1114, foc=5, wkyrs=0.22
+...
+```
+
+# Futher information
+
+Adding your manifests is done by (a) creating one or more sets of .mfs, .gfs, .loc
+files for one or more repos (b) add it to this repo directly if you have write
+permission, or submit a PR. Once it has been added/accepted, it will soon appear
+on the MOOS-IvP website pending approval of the moderators of this repo.
+
+See also: https://oceanai.mit.edu/moos-ivp/manifests-howto
+
