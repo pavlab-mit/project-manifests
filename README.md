@@ -1,85 +1,45 @@
-# moos-ivp-extend
 
-[![Build MOOS-IvP Extend repository](https://github.com/moos-ivp/moos-ivp-extend/actions/workflows/build_extend.yml/badge.svg)](https://github.com/moos-ivp/moos-ivp-extend/actions/workflows/build_extend.yml)
+# project-manifests
 
-|              |                        |
-|:------------ |:---------------------- |
-| FILE:        | moos-ivp-extend/README |
-| DATE:        | 2014/01/02             |
-| DESCRIPTION: | Contains important information regarding the moos-ivp-extend repository. |
+This repo holds a collection of manifest files in a format that will be read
+by the manifest_wiki utility to automatically create web pages in a uniform
+format. The web pages are hosted on the oceanai server. The manifest_wiki
+utility is also installed on this server. By running manifest_wiki in the
+moos-ivp webroot, where this repo is cloned, the pages are all automatically
+updated as changes are made.
 
+# File tyes
 
-# Introduction
+There are three file types:
 
-The moos-ivp-extend repository contains examples for extending the MOOS-IvP
-Autonomy system. This includes a MOOS application and an IvP behavior.
+## Manifest files
 
-
-# Directory Structure
-
-The directory structure for the moos-ivp-extend is described below:
-
-| Directory        | Description                                 |
-|:---------------- |:------------------------------------------- |
-| bin              | Directory for generated executable files    |
-| build            | Directory for build object files            |
-| build.sh         | Script for building moos-ivp-extend         |
-| CMakeLists.txt   | CMake configuration file for the project    |
-| data             | Directory for storing data                  |
-| lib              | Directory for generated library files       |
-| missions         | Directory for mission files                 |
-| README           | Contains helpful information - (this file). |
-| scripts          | Directory for script files                  |
-| src              | Directory for source code                   |
-
-
-# Build Instructions
-
-## Linux and Mac Users
-
-To build on Linux and Apple platforms, execute the build script within this
-directory:
+A .mfs file, a manifest file, is a text file containing a block of entries
+for each app, behavior, or library.
 
 ```bash
-   $ ./build.sh
+module   = pHelmIvP
+type     = MOOS App
+author   = Michael Benjamin
+contact  = mikerb@mit.edu, issues@moos-ivp.org
+org      = MIT
+thumb    = A behavior-based helm with multi-objective optimization based
+           (IvP) action selection.
+depends  = lib_helmivp, lib_contacts, lib_behaviors-marine,
+           lib_behaviors-colregs, lib_behaviors, lib_bhvutil, lib_ivpbuild,
+           lib_ivpcore, lib_ivpsolve, lib_geometry, lib_apputil, lib_mbutil,
+           lib_logic, lib_genutil, lib_MOOS
+
+group    = MOOS-IvP, Core Autonomy
+borndate = 020101
+doc_url  = https://oceanai.mit.edu/ivpman/apps/pHelmIvP
+license  = GPL
+distro   = https://github.com/moos-ivp/moos-ivp/tree/main/ivp/src/pHelmIvP
+
+synopsis = pHelmIvP is a behavior-based autonomous decision-making
+  MOOS application. It consists of a set of behaviors reasoning over a
+  common decision space such as the vehicle heading and speed.
+  Behaviors are reconciled using multi-objective optimization with the
+  Interval Programming (IvP) model.  
 ```
 
-To build without using the supplied script, execute the following commands
-within this directory:
-
-```bash
-   $ mkdir -p build
-   $ cd build
-   $ cmake ../
-   $ make
-   $ cd ..
-```
-
-
-## Windows Users
-
-To build on Windows platform, open CMake using your favorite shortcut. Then
-set the source directory to be this directory and set the build directory
-to the "build" directory inside this directory.
-
-The source directory is typically next to the question:
-   "Where is the source code?"
-
-The build directory is typically next to the question:
-   "Where to build the binaries?"
-
-Alternatively, CMake can be invoked via the command line. However, you must
-specify your generator. Use "cmake --help" for a list of generators and
-additional help.
-
-
-# Environment variables
-
-The moos-ivp-extend binaries files should be added to your path to allow them
-to be launched from pAntler.
-
-In order for generated IvP Behaviors to be recognized by the IvP Helm, you
-should add the library directory to the "IVP_BEHAVIOR_DIRS" environment
-variable.
-
-# END of README
