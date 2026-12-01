@@ -10,7 +10,22 @@ updated as changes are made.
 
 # File tyes
 
-There are three file types:
+There are three file types, and the top-level of project manifests contains
+these three filetypes for various repos:
+
+```bash
+$ cd project-manifests
+$ ls
+blkSAIL_v1.0.mfs          Mission_Systems_v1.2.mfs  moos-ivp-swarm.loc
+gobysoft.gfs              mit_seagrant.gfs          moos-ivp-swarm.mfs
+gobysoft.mfs              mit_seagrant.mfs          moos-ivp.gfs
+Hydroman_Toolbox.gfs      moos-ivp-2680.gfs         moos-ivp.loc
+Hydroman_Toolbox.mfs      moos-ivp-2680.loc         moos-ivp.mfs
+lamss.gfs                 moos-ivp-2680.mfs         moos.loc
+lamss.loc                 moos-ivp-cc.mfs           pavlab.mfs
+lamss.mfs                 moos-ivp-other.mfs        README.md
+Mission_Systems_v1.2.gfs  moos-ivp-swarm.gfs
+```
 
 ## Manifest files
 
