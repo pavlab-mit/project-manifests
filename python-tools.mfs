@@ -44,6 +44,7 @@ borndate = 261106
 doc_url  = https://github.com/Gander-Robotics/uMOOS_C2/tree/main/docs
 license  = AGPL-3.0-or-later with plugin exception (plugin interface MIT)
 distro   = https://github.com/Gander-Robotics/uMOOS_C2
+
 synopsis = Reads pMarineViewer configuration and serves the map, appcasts
     and controls to any browser on the network. Adds dashboards, live graphs
     and plugins. Built on pymoos2.
@@ -60,6 +61,7 @@ borndate = 260713
 doc_url  = https://github.com/cbenjamin23/moos-map
 license  = GPL-3.0-only
 distro   = https://pypi.org/project/moos-map (pipx install moos-map)
+
 synopsis = Builds a pMarineViewer background map from two corners, through a
     browser UI or the command line: an exactly cropped TIFF, its .info file
     and a .moos snippet. Supports maps that cross UTM zones. Builds on
@@ -77,7 +79,9 @@ borndate = 260713
 doc_url  = https://github.com/cbenjamin23/moos-map
 license  = GPL-3.0-only
 distro   = https://pypi.org/project/moos-map (pipx install moos-map)
+
 synopsis = Builds a pMarineViewer background map from two corners, through a
     browser UI or the command line: an exactly cropped TIFF, its .info file
     and a .moos snippet. Supports maps that cross UTM zones. Builds on
     Raymond Turrisi's map-building prototype and on AnaxiMap.
+
