@@ -49,7 +49,7 @@ synopsis = Reads pMarineViewer configuration and serves the map, appcasts
     and plugins. Built on pymoos2.
 
 //====================================================================
-module   = moos-map
+module   = moosmap
 type     = Command Line Utility
 author   = Charles Benjamin
 contact  = https://github.com/cbenjamin23/moos-map/issues
