@@ -68,7 +68,7 @@ synopsis = Builds a pMarineViewer background map from two corners, through a
     Raymond Turrisi's map-building prototype and on AnaxiMap.
 
 //====================================================================
-module   = moosmap
+module   = moosmap2
 type     = Command Line Utility
 author   = Charles Benjamin
 contact  = https://github.com/cbenjamin23/moos-map/issues
