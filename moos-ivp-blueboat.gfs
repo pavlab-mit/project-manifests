@@ -1,0 +1,16 @@
+//====================================================================
+module   = moos-ivp-blueboat
+type     = group
+author   = Jeremy Wenger, Raymond Turrisi, Karan Mahesh, Mike DeFilippo,
+    Andrew Castro, Ethan Phan, Seth Robles
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+group    = moos-ivp-blueboat
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = MOOS-IvP software for the MIT PavLab BlueBoat fleet. The front
+    seat runs on each boat's Raspberry Pi and Blue Robotics Navigator and is
+    the only community that drives the motors; the back seat runs the
+    autonomy and sends commands to it. Listed here are the apps in the
+    default front-seat and baseline back-seat missions.

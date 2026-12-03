@@ -1,0 +1,4 @@
+module=pymoos2, loc=5045, foc=59, wkyrs=1.09
+module=mdm, loc=1048, foc=3, wkyrs=0.21
+module=uMOOS_C2, loc=12034, foc=55, wkyrs=2.73
+module=moos-map, loc=3946, foc=20, wkyrs=0.85

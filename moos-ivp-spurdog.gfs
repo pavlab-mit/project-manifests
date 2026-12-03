@@ -1,0 +1,23 @@
+//====================================================================
+module   = moos-ivp-spurdog
+type     = group
+author   = Raymond Turrisi
+contact  = rturrisi@mit.edu, mit-spurdog-auv@mit.edu
+org      = MIT
+group    = moos-ivp-spurdog
+doc_url  = https://spurdog-auv.mit.edu/software/moos-ivp-spurdog
+license  = Source-available to U.S. Government labs and select universities
+distro   = https://spurdog-auv.mit.edu (access by request at
+    https://spurdog-auv.mit.edu/access)
+synopsis = Autonomy and control software for the MIT Spurdog AUV, built on
+    MOOS-IvP: about 80,000 lines of C++ and Python. It includes C++ drivers
+    for acoustic modems (Popoto, WHOI Micro-Modem 2 and ahoi, behind one
+    common interface, plus a simulated modem), DVLs (Nortek Nucleus 1000,
+    Cerulean Tracker650), sonars (Cerulean OmniScan 450 side-scan and
+    OmniScan 3D), AHRS (HBK/MicroStrain CV7), GNSS (u-blox) and depth
+    sensors (Blue Robotics Bar30 and Bar100); underwater navigation and
+    state estimation; low-level vehicle control; health monitoring and
+    mission management; vehicle and sensor simulation; and IvP Helm
+    behaviors for surveys, homing, and depth or altitude keeping. Apart from
+    vehicle-specific actuator control it does not assume a particular
+    vehicle. For details on a driver or capability, contact us.

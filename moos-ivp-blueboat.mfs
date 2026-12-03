@@ -1,0 +1,194 @@
+//====================================================================
+module   = iBBNavigatorInterface
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi, Karan Mahesh
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Navigator board interface: IMU and AHRS out, ESC arming and PWM
+    in.
+depends  = lib_bb_command, lib_MOOS, navigator-cpp, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260330
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iBBNavigatorInterface
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Publishes the Navigator's IMU and AHRS data and drives the ESCs,
+    with arming, a watchdog and final safety checks before the motors.
+
+//====================================================================
+module   = iRCInterface
+type     = MOOS App
+author   = Jeremy Wenger
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = CRSF RC handset link: channels in, telemetry out.
+depends  = lib_bb_command, lib_MOOS, lib_apputil, lib_mbutil, lib_crsf
+group    = moos-ivp-blueboat
+borndate = 260814
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iRCInterface
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Reads RC channels and link state from an ExpressLRS receiver and
+    sends battery, GPS and mode telemetry back to the handset.
+
+//====================================================================
+module   = iUnicore
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Unicore UM982 GNSS driver with dual-antenna heading.
+depends  = lib_MOOS, lib_apputil, lib_mbutil, lib_unicore
+group    = moos-ivp-blueboat
+borndate = 260426
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iUnicore
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Reads position, velocity and dual-antenna heading from a Unicore
+    UM982 over serial.
+
+//====================================================================
+module   = iFrontSeatBroker
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = UDP bridge from the front seat to the back seat.
+depends  = lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260323
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iFrontSeatBroker
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Sends configured MOOS variables over UDP and publishes incoming
+    frames to the MOOSDB.
+
+//====================================================================
+module   = iBackSeatBroker
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = UDP bridge from the back seat to the front seat.
+depends  = lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260323
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iBackSeatBroker
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Sends configured MOOS variables over UDP and publishes incoming
+    frames to the MOOSDB.
+
+//====================================================================
+module   = iTeleop
+type     = MOOS App
+author   = Jeremy Wenger
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Emergency laptop teleoperation with a deadman.
+depends  = lib_bb_command, lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260715
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/iTeleop
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Accepts thrust commands from a shore GUI over UDP, with a
+    single-client session and a deadman timeout.
+
+//====================================================================
+module   = pBBCommandArbiter
+type     = MOOS App
+author   = Jeremy Wenger
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Selects the driving source: RC, teleop or autonomy.
+depends  = lib_bb_command, lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260827
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pBBCommandArbiter
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = The only process that decides who drives the boat. Malformed or
+    stale commands fail to neutral.
+
+//====================================================================
+module   = pThrustMix
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi, Karan Mahesh
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Mixes surge and yaw commands into left and right thrust.
+depends  = lib_bb_command, lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 251019
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pThrustMix
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Converts surge and yaw into left and right motor effort with slew
+    limits and skid-steer mixing.
+
+//====================================================================
+module   = pBBPID
+type     = MOOS App
+author   = Raymond Turrisi, Jeremy Wenger, Karan Mahesh
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Cascaded heading and speed PID with feedforward.
+depends  = lib_bb_command, lib_bb_control, lib_MOOS, lib_apputil,
+    lib_geometry, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260619
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pBBPID
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Positional PID loops for heading (via yaw rate) and speed, with
+    feedforward and agile and slow profiles.
+
+//====================================================================
+module   = pBB_DGPS_EKF
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = EKF fusing dual-antenna GNSS heading, position and gyro.
+depends  = Armadillo, lib_MOOS, MOOSGeodesy, lib_apputil, lib_geometry,
+    lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260325
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pBB_DGPS_EKF
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Estimates position, heading and speed for the helm from
+    dual-antenna GNSS and a level-frame gyro, with lever-arm correction.
+
+//====================================================================
+module   = pBB_Health
+type     = MOOS App
+author   = Jeremy Wenger, Raymond Turrisi
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Battery, thermal and process health monitor.
+depends  = lib_MOOS, lib_apputil, lib_geometry, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260325
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pBB_Health
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Monitors battery, temperatures, estimator health and GNSS
+    quality.
+
+//====================================================================
+module   = pBB_Status
+type     = MOOS App
+author   = Jeremy Wenger
+contact  = jwenger@mit.edu, rturrisi@mit.edu
+org      = MIT
+thumb    = Consolidated status string for fleet monitoring.
+depends  = lib_MOOS, lib_apputil, lib_mbutil
+group    = moos-ivp-blueboat
+borndate = 260604
+doc_url  = https://github.com/pavlab-mit/moos-ivp-blueboat/tree/main/src/pBB_Status
+license  = GPLv3
+distro   = https://github.com/pavlab-mit/moos-ivp-blueboat
+synopsis = Publishes one status string from front-seat hardware, RC and
+    navigation variables, and can push it to a fleet monitor over UDP.

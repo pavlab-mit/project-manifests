@@ -1,0 +1,13 @@
+//====================================================================
+module   = Python Tools
+type     = group
+author   = Raymond Turrisi
+contact  = rturrisi@mit.edu
+org      = MIT, Gander Robotics, Inc.
+group    = Python Tools
+distro   = https://pypi.org/project/pymoos2, https://pypi.org/project/mdm,
+    https://github.com/Gander-Robotics/uMOOS_C2,
+    https://pypi.org/project/moos-map
+synopsis = Python tools for MOOS-IvP: pymoos2 (apps in Python), mdm (log
+    conversion), uMOOS_C2 (browser C2 console) and moos-map (background map
+    builder).
