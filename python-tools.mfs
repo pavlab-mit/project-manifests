@@ -54,27 +54,10 @@ module   = moos-map
 type     = Command Line Utility
 author   = Charles Benjamin
 contact  = https://github.com/cbenjamin23/moos-map/issues
+org      = Gander Robotics, Inc.
 thumb    = Builds cropped TIFF background maps for pMarineViewer.
 depends  = Python 3.11, FastAPI, uvicorn, httpx, Pillow, pydantic, filelock
 group    = Python Tools
-borndate = 260713
-doc_url  = https://github.com/cbenjamin23/moos-map
-license  = GPL-3.0-only
-distro   = https://pypi.org/project/moos-map (pipx install moos-map)
-
-synopsis = Builds a pMarineViewer background map from two corners, through a
-    browser UI or the command line: an exactly cropped TIFF, its .info file
-    and a .moos snippet. Supports maps that cross UTM zones. Builds on
-    Raymond Turrisi's map-building prototype and on AnaxiMap.
-
-//====================================================================
-module   = moos-map
-type     = Command Line Utility
-author   = Charles Benjamin
-contact  = https://github.com/cbenjamin23/moos-map/issues
-thumb    = Builds cropped TIFF background maps for pMarineViewer.
-depends  = Python 3.11, FastAPI, uvicorn, httpx, Pillow, pydantic, filelock
-group    = Python ToolsX
 borndate = 260713
 doc_url  = https://github.com/cbenjamin23/moos-map
 license  = GPL-3.0-only
