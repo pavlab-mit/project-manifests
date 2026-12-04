@@ -50,11 +50,24 @@ synopsis = Reads pMarineViewer configuration and serves the map, appcasts
     and plugins. Built on pymoos2.
 
 //====================================================================
+module   = uMOOS_C3
+type     = MOOS App
+author   = Raymond Turrisi
+contact  = rturrisi@mit.edu
+thumb    = pMarineViewer in the browser.
+depends  = pymoos2, FastAPI, uvicorn, websockets, Pillow
+group    = Python Tools
+borndate = 261106
+
+synopsis = Reads pMarineViewer configuration and serves the map, appcasts
+    and controls to any browser on the network. Adds dashboards, live graphs
+    and plugins. Built on pymoos2.
+
+//====================================================================
 module   = moos-map
 type     = Command Line Utility
 author   = Charles Benjamin
 contact  = https://github.com/cbenjamin23/moos-map/issues
-org      = Gander Robotics, Inc.
 thumb    = Builds cropped TIFF background maps for pMarineViewer.
 depends  = Python 3.11, FastAPI, uvicorn, httpx, Pillow, pydantic, filelock
 group    = Python Tools
