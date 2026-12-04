@@ -1,0 +1,83 @@
+//====================================================================
+module   = moos-ivp-skills
+type     = Developer Tool
+author   = Charles Benjamin
+contact  = https://github.com/cbenjamin23/moos-ivp-skills/issues
+thumb    = Provides reusable MOOS-IvP workflows for coding agents.
+group    = McGill
+doc_url  = https://cbenjamin23.github.io/moos-ivp-skills/benchmark_2026/
+distro   = https://github.com/cbenjamin23/moos-ivp-skills/blob/main/INSTALL.md
+license  = GPL-3.0
+synopsis = Provides reusable workflows for building MOOS apps, IvP behaviors,
+    missions, and test harnesses, and for analyzing logs. Install as a plugin
+    in Codex or Claude Code, use the open skills CLI with supported agents,
+    or load the portable SKILL.md folders directly.
+
+//====================================================================
+module   = moos-ivp-editor
+type     = VS Code Extension
+author   = Chris Gagner, Charles Benjamin, Mohamed Saad Ibn Seddik
+contact  = chbenj36@gmail.com
+thumb    = Adds MOOS-IvP language support to Visual Studio Code.
+group    = McGill
+doc_url  = https://github.com/moos-ivp/vscode-moos-ivp-editor#readme
+distro   = https://github.com/moos-ivp/vscode-moos-ivp-editor#install
+license  = MIT
+synopsis = Provides syntax highlighting, hover help, diagnostics, folding, and
+    formatting for MOOS mission, IvP behavior, and patch files in VS Code.
+
+//====================================================================
+module   = moos-ivp-cicd
+type     = Developer Tool
+author   = Charles Benjamin
+contact  = https://github.com/cbenjamin23/moos-ivp-cicd/issues
+thumb    = Runs regression tests and self-evaluating missions against MOOS-IvP.
+group    = McGill
+doc_url  = https://github.com/cbenjamin23/moos-ivp-cicd#quick-start
+distro   = https://github.com/cbenjamin23/moos-ivp-cicd
+synopsis = Runs focused CTests and full mission regressions against a local
+    MOOS-IvP checkout. Build your branch and run the relevant tests and mission
+    harnesses locally before opening a pull request to upstream MOOS-IvP.
+
+//====================================================================
+module   = alog2media
+type     = Command Line Utility
+author   = Charles Benjamin
+contact  = https://github.com/cbenjamin23/alog2media/issues
+thumb    = Renders recorded MOOS-IvP missions as MP4, GIF, or PNG.
+group    = McGill, ALog Toolbox
+doc_url  = https://github.com/cbenjamin23/alog2media#readme
+distro   = https://github.com/cbenjamin23/alog2media#install
+license  = GPL-3.0
+synopsis = Recreates a mission view from an .alog file without screen recording.
+    For example, alog2media mission.alog -o mission.gif renders a replay.
+    Homebrew and APT packages are available.
+
+//====================================================================
+module   = iMAVLink
+type     = MOOS App
+author   = Charles Benjamin
+contact  = https://github.com/cbenjamin23/mavmoos/issues
+thumb    = Connects MOOS-IvP to MAVLink autopilots through MAVMOOS.
+group    = McGill, Mavlink
+doc_url  = https://cbenjamin23.github.io/mavmoos/
+distro   = https://github.com/cbenjamin23/mavmoos
+synopsis = MAVMOOS bridges MOOS-IvP with ArduPilot and PX4 over MAVLink.
+    Active control has been verified in simulation for ArduCopter, ArduRover,
+    ArduPlane, ArduPilot QuadPlane, ArduSub, and selected PX4 multicopter,
+    fixed-wing, and VTOL configurations.
+
+//====================================================================
+module   = pCBBA
+type     = MOOS App
+author   = Charles Benjamin
+contact  = chbenj36@gmail.com
+thumb    = Implements the Consensus-Based Bundle Algorithm (CBBA) for distributed,
+    auction-based task allocation across multiple vehicles.
+group    = McGill
+doc_url  = https://charles-benjamin.com/work/distributed-task-allocation
+license  = Non-public
+synopsis = A native C++ implementation of baseline, asynchronous, and
+    coupled-constraint CBBA for MOOS-IvP. The public project page describes
+    multi-boat simulations for coordinated survey tasks and the effects of
+    delayed or dropped messages. Contact the author about collaboration.

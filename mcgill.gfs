@@ -1,0 +1,11 @@
+//====================================================================
+module   = McGill
+type     = group
+author   = Charles Benjamin
+contact  = chbenj36@gmail.com
+org      = McGill University
+group    = McGill
+doc_url  = https://charles-benjamin.com/#work
+synopsis = MOOS-IvP projects and community contributions from McGill University,
+    covering development and testing tools, mission log visualization, map
+    generation, autopilot integration, and distributed task allocation.
