@@ -20,4 +20,4 @@ synopsis = The Swarm Toolbox is a collection of robot applications,
 group    = SwarmBox
 distro   = MIT Pavlab Development Code (password required)
 doc_url  = http://oceanai.mit.edu/ivpman
-download = $ svn co https://oceanai.mit.edu/moos-ivp-swarm-aro moos-ivp-swarm
+download = https://github.com/pavlab-mit/moos-ivp-swarm
