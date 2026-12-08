@@ -1,0 +1,545 @@
+//####################################################################
+// MOOS-IvP-Multi manifest set
+//   22 modules: 15 MOOS apps, 2 IvP Helm behaviors, 5 libraries
+//   (the group manifest is in moos-ivp-multi.gfs)
+//####################################################################
+
+//####################################################################
+// 1. Safety in large groups
+//####################################################################
+
+//====================================================================
+module   = pCBF
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A control barrier function (CBF) safety filter that minimally
+  alters rudder and thrust commands to keep clear of all nearby vehicles
+
+synopsis = pCBF is a last-resort safety layer for marine vehicles. It sits
+  between the IvP Helm and the low-level controller and, when needed,
+  makes the smallest change to the rudder and thrust commands that
+  keeps the vehicle clear of every nearby vehicle at once, including
+  contacts that do not share their intent. It is built for complex
+  in-extremis encounters with many vehicles, and new vehicle models
+  can be added. This app is an extension of the publicly available
+  pCBF app (https://github.com/mit-ll-trusted-autonomy/pCBF), whose
+  authors include Brendan Long and James Usevitch. This version has
+  more features, added by Tyler Paine, and is the maintained version.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_contacts, lib_geometry, lib_apputil, lib_mbutil, lib_MOOS,
+  lib_MOOSGeodesy, lib_osqp
+
+borndate = 240827
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (maintained fork of the MIT-licensed public pCBF)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pLookout
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A reachable-set collision lookout that posts early warnings when
+  ownship and contact reachable sets overlap
+
+synopsis = pLookout gives an early collision warning, before the CBF safety
+  filter needs to act. It predicts where ownship and each contact
+  could be over a short time horizon and, if a conflict is possible,
+  posts configurable warnings (for example, to slow down or alert an
+  operator) until the conflict clears.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_contacts, lib_geometry, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 240701
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//####################################################################
+// 2. Collaborative allocation and search
+//####################################################################
+
+//====================================================================
+module   = pGroupComboAlloc
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Decentralized task allocation that matches N teammates to M
+  targets at minimum total team cost
+
+synopsis = pGroupComboAlloc assigns a team of vehicles to a set of targets so
+  that the total team cost is as low as possible. Every vehicle
+  reaches the same assignment without a central planner, and the
+  assignment updates as targets and vehicles move. It handles more
+  targets than vehicles and more vehicles than targets, and team
+  membership can come from uTeamStructure.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_contacts, lib_geometry, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 240701
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pMCTSPlanner
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A Monte Carlo tree search path planner for cooperative adaptive
+  search and sampling over a reward grid
+
+synopsis = pMCTSPlanner plans search paths that collect the most reward from a
+  map of where reward is expected, using Monte Carlo tree search. It
+  can plan for one vehicle or jointly with nearby teammates while
+  keeping vehicles clear of each other, and it keeps working through
+  communication blackouts. The planned path is sent to a BHV_Waypoint
+  behavior to follow.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_geodaid, lib_contacts, lib_geometry, lib_apputil, lib_mbutil,
+  lib_MOOS, lib_MOOSGeodesy
+
+borndate = 251126
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pMultiGridFuser
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Combines own and neighbor search maps into one shared map of where
+  reward remains
+
+synopsis = pMultiGridFuser maintains each vehicle's map of where reward remains
+  in a search area. It combines the vehicle's own observations with
+  those shared by its neighbors and accounts for where neighbors plan
+  to go, so vehicles avoid duplicating effort. The map is used by
+  pMCTSPlanner. It keeps working through communication blackouts and
+  catches up once communication returns.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_grid_utils, lib_geometry, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 260301
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//####################################################################
+// 3. Communication maintenance and team awareness
+//####################################################################
+
+//====================================================================
+module   = pNetworkDiscovery
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Reconstructs the whole team's communication network and roster
+  by relaying network reports across multiple hops
+
+synopsis = pNetworkDiscovery lets each vehicle reconstruct the communication
+  network of the whole team, and the full team roster, even when it
+  cannot hear every teammate. Vehicles share and relay what they know
+  across multiple hops, and the resulting network and roster are
+  posted for other apps and behaviors to use.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_network, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 250501
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pNetworkMaintainer
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Finds the weak links in the team communication graph that depend
+  on ownship
+
+synopsis = pNetworkMaintainer identifies the weak links in the team
+  communication network that depend on ownship, using the network
+  found by pNetworkDiscovery. It reports which teammates are at risk
+  of being cut off, so the BHV_MaintainNetwork behavior can keep the
+  team connected.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_network, lib_geodaid, lib_contacts, lib_geometry,
+  lib_apputil, lib_mbutil, lib_MOOS, lib_MOOSGeodesy
+
+borndate = 250601
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = BHV_MaintainNetwork
+type     = Behavior
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A helm behavior that maneuvers ownship to keep weak links in the
+  team communication network connected
+
+synopsis = The MaintainNetwork behavior maneuvers the vehicle to stay in
+  communication range of the teammates that depend on it, as
+  identified by pNetworkMaintainer, so that the team network stays
+  connected.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_helmivp, lib_behaviors, lib_ivpbuild, lib_logic,
+  lib_ivpcore, lib_bhvutil, lib_mbutil, lib_geometry
+
+borndate = 250601
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = uNetworkViz
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Visualizes which pairs of vehicles can communicate
+
+synopsis = uNetworkViz shows which vehicles can communicate with each other,
+  for visualizing the team communication network during a mission.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_contacts, lib_geometry, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 250301
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = uFldNetworkEval
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A shoreside tool that checks each vehicle's discovered network
+  graph against ground truth
+
+synopsis = uFldNetworkEval is a shoreside tool that checks each vehicle's
+  picture of the team communication network against the ground truth
+  and warns when a vehicle's picture is wrong. Used for development,
+  testing and monitoring.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_network, lib_contacts, lib_geometry, lib_apputil,
+  lib_mbutil, lib_MOOS
+
+borndate = 250601
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = uTeamStructure
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Decentralized team rosters: sets own team membership from a logic
+  tree and reconstructs every team's roster
+
+synopsis = uTeamStructure sets each vehicle's own team membership from
+  user-specified logic, including teams within teams (for example
+  TEAM1 : ALPHA_PLATOON : ELEMENT_1), and lets every vehicle
+  reconstruct the roster of every team, even when not all vehicles can
+  communicate directly. Rosters update as vehicles join, leave or
+  change teams, and are posted for other apps and behaviors to act on.
+  Teams can also include members that do not run the app themselves,
+  such as intruders.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_network, lib_helmivp, lib_logic, lib_apputil, lib_mbutil,
+  lib_MOOS
+
+borndate = 260701
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//####################################################################
+// 4. Collective decision-making
+//####################################################################
+
+//====================================================================
+module   = pOpinionManager
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Distributed nonlinear opinion dynamics for rapid group decisions
+  over coupled or ranked options
+
+synopsis = pOpinionManager lets a group of vehicles make rapid distributed
+  decisions over coupled or ranked options, such as dividing a group
+  into teams for different tasks, based on published research in
+  nonlinear opinion dynamics. Each vehicle forms its opinions from its
+  own observations and its neighbors' opinions, so the method works
+  even when some vehicles cannot observe all costs, which reduces
+  communication.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_opinion, lib_logic, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 230320
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pFlocker
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Summarizes the motion of nearby vehicles to support flocking
+
+synopsis = pFlocker summarizes the motion of nearby vehicles to support
+  flocking, the common special case of consensus on speed and heading.
+  It is used together with the BHV_Flocking behavior.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_geodaid, lib_contacts, lib_geometry, lib_apputil, lib_mbutil,
+  lib_MOOS, lib_MOOSGeodesy
+
+borndate = 250901
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = BHV_Flocking
+type     = Behavior
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = A helm behavior that steers ownship toward consensus on speed and
+  heading with its neighbors
+
+synopsis = The Flocking behavior steers the vehicle to move with its neighbors,
+  agreeing on speed and heading while keeping the group together,
+  using information from pFlocker. How tightly the group holds
+  together is configurable.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_helmivp, lib_behaviors, lib_ivpbuild, lib_logic,
+  lib_ivpcore, lib_bhvutil, lib_mbutil, lib_geometry
+
+borndate = 250901
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = pConsensusManager
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Runs a family of discrete consensus protocols (best-of-N, minimum
+  cost, averaging, agreement) among a group of vehicles
+
+synopsis = pConsensusManager runs a family of discrete consensus protocols
+  among a group of vehicles, including best-of-N, minimum cost,
+  averaging and agreement. At any time during a mission, any vehicle
+  or an operator can start a protocol, and vehicles that receive it
+  join automatically. Run conditions, active flags and end flags are
+  configurable, participation can depend on capability and capacity,
+  many protocols can run at once, and protocols can be chained for
+  complex branching logic.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_cons, lib_cons_std, lib_geodaid, lib_geometry, lib_contacts,
+  lib_logic, lib_apputil, lib_mbutil, lib_MOOS, lib_MOOSGeodesy
+
+borndate = 250124
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = uAsyncConsStarter
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Seeds a consensus protocol when its conditions are met and
+  re-seeds it if the protocol goes quiet
+
+synopsis = uAsyncConsStarter starts a consensus protocol automatically when its
+  configured conditions are met, and starts it again if the protocol
+  goes quiet. It is used with pConsensusManager.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_cons, lib_logic, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 260901
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = iConsBroker
+type     = MOOS App
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = An operator interface for setting up a consensus decision and
+  sending it to the fleet
+
+synopsis = iConsBroker lets an operator, or another app, set up a consensus
+  decision (its type and candidate options) and send it to the fleet,
+  where pConsensusManager carries it out.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_cons, lib_apputil, lib_mbutil, lib_MOOS
+
+borndate = 260523
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//####################################################################
+// Libraries
+//####################################################################
+
+//====================================================================
+module   = lib_cons
+type     = Library
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Core data structures and utilities for the discrete consensus
+  protocols
+
+synopsis = This library holds the core data structures and utilities shared by
+  the discrete consensus apps and protocols.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_logic, lib_mbutil
+
+borndate = 240124
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = lib_cons_std
+type     = Library
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = The standard family of consensus protocols: minimum cost,
+  best-of-N, linear averaging and agreement
+
+synopsis = This library holds the standard consensus protocols run by
+  pConsensusManager: minimum cost, best-of-N, averaging and agreement.
+  It also provides a starting point for adding new protocols.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_cons, lib_logic, lib_mbutil
+
+borndate = 260401
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = lib_network
+type     = Library
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Core data structures for the team communication network apps
+
+synopsis = This library holds the core data structures for representing and
+  sharing the team communication network. It is used by the network
+  discovery, maintenance, evaluation and team roster apps.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+borndate = 250427
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = lib_opinion
+type     = Library
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Core data structures for the nonlinear opinion dynamics app
+
+synopsis = This library holds the core data structures used by pOpinionManager.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_mbutil
+
+borndate = 230320
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+
+//====================================================================
+module   = lib_grid_utils
+type     = Library
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+thumb    = Utilities for loading and updating cooperative search reward maps
+
+synopsis = This library holds utilities for loading and updating the reward
+  maps used in cooperative search. It is used by pMultiGridFuser.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+depends  = lib_geometry
+
+borndate = 251101
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
+license  = Unreleased BETA (contact MIT TLO)
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)

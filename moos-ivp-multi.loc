@@ -1,0 +1,29 @@
+// Lines-of-code stats for MOOS-IvP-Multi, generated with sloccount
+// using the slocgen.sh method (one entry per source folder).
+
+// Work-years are basic COCOMO per module (sloccount and SCC agree when
+// SCC counts only C/C++ files). COCOMO is not additive: the per-module
+// values sum to 4.10, while SCC on the whole suite (20,264 SLOC) gives
+// 4.71 work-years.
+module=iConsBroker, loc=612, foc=5, wkyrs=0.12
+module=lib_bhv_flocking, loc=186, foc=2, wkyrs=0.03
+module=lib_bhv_maintain_network, loc=162, foc=2, wkyrs=0.03
+module=lib_cons, loc=1547, foc=8, wkyrs=0.32
+module=lib_cons_std, loc=1158, foc=10, wkyrs=0.23
+module=lib_grid_utils, loc=138, foc=4, wkyrs=0.02
+module=lib_network, loc=453, foc=4, wkyrs=0.09
+module=lib_opinion, loc=438, foc=4, wkyrs=0.08
+module=pCBF, loc=2708, foc=19, wkyrs=0.57
+module=pConsensusManager, loc=813, foc=9, wkyrs=0.16
+module=pFlocker, loc=444, foc=5, wkyrs=0.09
+module=pGroupComboAlloc, loc=1172, foc=5, wkyrs=0.24
+module=pLookout, loc=870, foc=7, wkyrs=0.17
+module=pMCTSPlanner, loc=3026, foc=13, wkyrs=0.64
+module=pMultiGridFuser, loc=732, foc=5, wkyrs=0.14
+module=pNetworkDiscovery, loc=471, foc=5, wkyrs=0.09
+module=pNetworkMaintainer, loc=483, foc=5, wkyrs=0.09
+module=pOpinionManager, loc=1261, foc=7, wkyrs=0.26
+module=uAsyncConsStarter, loc=787, foc=7, wkyrs=0.16
+module=uFldNetworkEval, loc=387, foc=5, wkyrs=0.07
+module=uNetworkViz, loc=399, foc=5, wkyrs=0.08
+module=uTeamStructure, loc=2017, foc=13, wkyrs=0.42

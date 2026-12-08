@@ -1,0 +1,38 @@
+//====================================================================
+module   = MOOS-IvP-Multi
+type     = group
+author   = Tyler Paine
+contact  = tpaine@mit.edu
+org      = MIT
+
+synopsis = MOOS-IvP-Multi is a suite of C++ MOOS applications, IvP
+  Helm behaviors and libraries that let groups of robots make
+  decisions together. Complex collaborative autonomy is built from
+  a combination of simpler algorithms, organized in four core areas:
+  (1) safety in large groups, with a control barrier function (CBF)
+  safety filter and a reachable-set collision lookout, (2)
+  collaborative allocation and search, with decentralized
+  combinatorial task allocation and cooperative Monte Carlo tree
+  search over fused reward maps, (3) communication maintenance and
+  team awareness, with multi-hop network discovery, connectivity
+  maintenance and decentralized team rosters, and (4) collective
+  decision-making, with nonlinear opinion dynamics, flocking and a
+  family of discrete consensus protocols. Every algorithm is
+  distributed or decentralized, with no central planner, and is
+  designed to keep working when communication is limited. The
+  modules layer on the open-source MOOS-IvP autonomy software, so
+  vehicles already running MOOS-IvP can add capabilities one module
+  at a time. Most applications involve marine surface vehicles, but
+  the algorithms apply to robots in many domains. Version 1
+  (2023-2025) covers task allocation, the CBF safety filter, network
+  discovery and maintenance, and opinion dynamics. Version 2
+  (2024-2026) adds discrete consensus protocols, the collision
+  lookout, team rosters and cooperative search. MOOS-IvP-Multi
+  complements the MOOS-IvP Swarm Toolbox (M. Benjamin, MIT). For
+  access, contact the MIT Technology Licensing Office (tlo.mit.edu)
+  or the author.
+  Public overview: https://painetyler.github.io/moos-ivp-multi/ (more documentation is private).
+
+group    = MOOS-IvP-Multi
+distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
+doc_url  = https://painetyler.github.io/moos-ivp-multi/
