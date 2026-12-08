@@ -126,3 +126,4 @@ on the MOOS-IvP website pending approval of the moderators of this repo.
 
 Important further guidance: https://oceanai.mit.edu/moos-ivp/manifests-howto
 
+**[Browse the interactive dependency graph →](https://pavlab-mit.github.io/project-manifests/)**
