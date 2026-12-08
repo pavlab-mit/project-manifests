@@ -58,3 +58,6 @@ lib/
 # Temp files (emacs, etc)
 *#
 *~
+
+# Manifest graph build output
+_site/

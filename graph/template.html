@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOOS-IvP Project Manifests: Dependency Graph</title>
+<meta name="claude:search" content="Interactive dependency graph of the MOOS-IvP project manifests. Explore modules as a force-directed network, switch to a simpler graph of groups and how they connect, or browse a sortable table. Search, filter by module type or repository, and read each module or group in a side panel. Similar to a software dependency explorer or package graph viewer.">
+<meta name="description" content="Interactive dependency graph of the modules described in the MOOS-IvP project manifests.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --surface-2: #f3f3f3;
+  --ink: #191919; --ink-2: #666666; --ink-3: #8a8a8a;
+  --hair: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --accent: #257de0;
+  --t-app: #257de0; --t-bhv: #f47230; --t-lib: #00b894; --t-cli: #f2a600;
+  --t-gui: #ee7fac; --t-other: #008a17; --t-ext: #9c9c9c;
+  --l-out: #6a4ce2; --l-in: #ec4647; --link: #cfcfcf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
+    --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #7a7a7a;
+    --hair: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --accent: #338ced;
+    --t-app: #338ced; --t-bhv: #e76624; --t-lib: #00a888; --t-cli: #d28e05;
+    --t-gui: #e24d8b; --t-other: #0aac23; --t-ext: #7a7a7a;
+    --l-out: #9887ef; --l-in: #eb6263; --link: #3a3a3a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink); background: var(--page);
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+}
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+
+/* ---------- header ---------- */
+header {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--hair);
+}
+header h1 { font-size: 16px; margin: 0; font-weight: 650; white-space: nowrap; }
+header h1 small { font-weight: 400; color: var(--ink-2); margin-left: 6px; }
+.search { position: relative; flex: 1 1 280px; max-width: 460px; }
+.search input {
+  width: 100%; padding: 7px 10px 7px 32px; border-radius: 8px;
+  border: 1px solid var(--axis); background: var(--surface);
+}
+.search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
+.results {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14); max-height: 360px; overflow: auto; display: none;
+}
+.results.open { display: block; }
+.results button {
+  display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left;
+  border: 0; background: none; padding: 7px 10px; cursor: pointer;
+}
+.results button[aria-selected="true"], .results button:hover { background: var(--surface-2); }
+.results .r-name { font-weight: 600; }
+.results .r-meta { color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.hdr-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.icon-btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+
+/* ---------- layout ---------- */
+main { display: grid; grid-template-columns: 260px 1fr 360px; min-height: 0; }
+aside { background: var(--surface); overflow: auto; min-height: 0; }
+#filters { border-right: 1px solid var(--hair); padding: 12px 14px 24px; }
+#panel { border-left: 1px solid var(--hair); padding: 16px 18px 32px; }
+#stage { position: relative; min-width: 0; min-height: 0; }
+#graph { width: 100%; height: 100%; display: block; cursor: grab; }
+#graph:active { cursor: grabbing; }
+#list { position: absolute; inset: 0; overflow: auto; background: var(--surface); display: none; }
+#ggraph { width: 100%; height: 100%; display: none; cursor: grab; }
+#ggraph:active { cursor: grabbing; }
+body[data-view="list"] #list { display: block; }
+body[data-view="list"] #graph, body[data-view="list"] .stage-ctl { display: none; }
+body[data-view="groups"] #ggraph { display: block; }
+body[data-view="groups"] #graph, body[data-view="groups"] .banner { display: none !important; }
+body[data-view="groups"] #mod-controls, body:not([data-view="groups"]) #grp-controls { display: none; }
+
+/* group graph */
+.gnode circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; cursor: pointer; }
+.gnode.tag circle { fill: var(--surface); stroke: var(--t-ext); stroke-width: 1.6; }
+.gnode.sel circle { stroke: var(--ink); stroke-width: 3; }
+.gnode text {
+  font-size: 12px; fill: var(--ink); pointer-events: none; text-anchor: middle;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round;
+}
+.gnode.big text, .gnode.sel text { font-weight: 650; font-size: 13px; }
+.gnode.tag text { fill: var(--ink-2); }
+.gedge { stroke: var(--axis); stroke-linecap: round; opacity: .8; pointer-events: none; }
+.ghit { stroke: transparent; stroke-width: 12; cursor: pointer; }
+.gedge-g:hover .gedge { stroke: var(--ink-2); opacity: 1; }
+.gedge-g.hl .gedge { stroke: var(--l-out); opacity: 1; }
+svg.gdim .gnode:not(.hl):not(.sel) { opacity: .18; }
+svg.gdim .gedge-g:not(.hl) .gedge { opacity: .08; }
+.pairs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.pair { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pair .arr { color: var(--ink-3); }
+.chip .n { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.note { color: var(--ink-2); font-size: 12.5px; margin: 4px 0 8px; }
+.gl-line { width: 26px; display: inline-block; border-top: 1px solid var(--axis); vertical-align: middle; }
+
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 18px 0 6px; font-weight: 600; }
+h2:first-child { margin-top: 4px; }
+h2 .mini { float: right; text-transform: none; letter-spacing: 0; font-weight: 400; }
+h2 .mini button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 0 0 6px; font-size: 11px; }
+.chk { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; user-select: none; }
+.chk input { margin: 0; accent-color: var(--ink); }
+.chk .n { margin-left: auto; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chk svg { flex: none; }
+.row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.row label { color: var(--ink-2); }
+.row select { flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); }
+.grouplist { display: flex; flex-direction: column; }
+.grouplist button {
+  display: flex; justify-content: space-between; gap: 8px; border: 0; background: none;
+  text-align: left; padding: 3px 6px; margin: 0 -6px; border-radius: 6px; cursor: pointer;
+}
+.grouplist button:hover { background: var(--surface-2); }
+.grouplist button[aria-current="true"] { background: var(--ink); color: var(--surface); }
+.grouplist .n { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grouplist button[aria-current="true"] .n { color: inherit; }
+.grouplist .minor { color: var(--ink-2); }
+
+/* ---------- graph ---------- */
+.link { stroke: var(--link); stroke-width: 1; fill: none; }
+.link.out { stroke: var(--l-out); stroke-width: 1.8; }
+.link.in { stroke: var(--l-in); stroke-width: 1.8; }
+.node path { stroke: var(--surface); stroke-width: 1.5; cursor: pointer; }
+.node.ext path { fill: var(--surface) !important; stroke: var(--t-ext); stroke-width: 1.5; }
+.node.sel path { stroke: var(--ink); stroke-width: 3; }
+.node.member path { stroke: var(--ink); stroke-width: 2; }
+.node text {
+  font-size: 10px; fill: var(--ink); pointer-events: none; display: none;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
+}
+.node.big text, svg.zoomed .node text, .node.hl text, .node.sel text, .node.member text { display: block; }
+svg.dimmed .node:not(.hl):not(.sel):not(.member) { opacity: .14; }
+svg.dimmed .node:not(.hl):not(.sel):not(.member) text { display: none; }
+svg.dimmed .link:not(.out):not(.in) { opacity: .25; }
+.node.sel text { font-weight: 700; font-size: 12px; }
+.repo-label { font-size: 22px; font-weight: 700; fill: var(--ink); opacity: .13; pointer-events: none; text-anchor: middle; }
+svg.dimmed .repo-label { opacity: .06; }
+
+.stage-ctl { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.stage-ctl button {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--axis);
+  background: var(--surface); cursor: pointer; font-size: 16px; line-height: 1;
+}
+.banner {
+  position: absolute; left: 12px; top: 12px; z-index: 5; display: none;
+  background: var(--ink); color: var(--surface); border-radius: 8px; padding: 6px 8px 6px 12px; gap: 10px; align-items: center;
+}
+.banner.show { display: inline-flex; }
+.banner button { border: 0; background: var(--surface); color: var(--ink); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.hint { position: absolute; left: 12px; bottom: 12px; color: var(--ink-3); font-size: 12px; pointer-events: none; }
+#tip {
+  position: fixed; z-index: 40; pointer-events: none; max-width: 300px; display: none;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16); font-size: 12px;
+}
+#tip b { font-size: 13px; }
+#tip .m { color: var(--ink-2); }
+
+/* ---------- panel ---------- */
+#panel h3 { font-size: 20px; margin: 0 0 4px; word-break: break-word; }
+.sub { color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.sub .type { display: inline-flex; gap: 6px; align-items: center; }
+.thumb { font-weight: 550; margin: 12px 0 6px; }
+.syn { color: var(--ink); margin: 6px 0 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 14px 0 0; }
+dt { color: var(--ink-2); }
+dd { margin: 0; word-break: break-word; }
+.num { font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.links a {
+  text-decoration: none; border: 1px solid var(--axis); border-radius: 8px; padding: 4px 10px; color: var(--ink);
+}
+.links a:hover { border-color: var(--accent); color: var(--accent); }
+code.dl { display: block; background: var(--surface-2); padding: 6px 8px; border-radius: 6px; margin-top: 8px; font-size: 12px; word-break: break-all; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--hair); background: var(--surface-2);
+  border-radius: 999px; padding: 2px 9px 2px 7px; cursor: pointer; font-size: 12.5px;
+}
+.chip:hover { border-color: var(--ink-2); }
+.dep-h { display: flex; align-items: center; gap: 8px; }
+.dep-h .sw { width: 18px; height: 0; border-top: 2.5px solid; }
+.indirect { color: var(--ink-2); font-size: 12px; margin-top: 6px; }
+.muted { color: var(--ink-2); }
+.tog { display: flex; gap: 8px; align-items: center; margin-top: 14px; padding: 8px 10px; background: var(--surface-2); border-radius: 8px; cursor: pointer; }
+.close { float: right; border: 0; background: none; cursor: pointer; font-size: 20px; line-height: 1; color: var(--ink-2); }
+.legend-links { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--ink-2); }
+footer.meta { margin-top: 24px; color: var(--ink-3); font-size: 12px; }
+
+/* ---------- list ---------- */
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); cursor: pointer; white-space: nowrap; color: var(--ink-2); font-weight: 600; }
+th[aria-sort] { color: var(--ink); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr.sel { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--ink); }
+td.nw { white-space: nowrap; }
+td.sum { min-width: 320px; }
+td .t { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+/* ---------- small screens ---------- */
+.only-narrow { display: none; }
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr 340px; }
+  #filters { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: 280px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 24px rgba(0,0,0,.2); }
+  body.filters-open #filters { transform: none; }
+  .only-narrow { display: inline-block; }
+}
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  main { grid-template-columns: 1fr; grid-template-rows: 62vh auto; }
+  #panel { border-left: 0; border-top: 1px solid var(--hair); }
+}
+</style>
+</head>
+<body data-view="modules">
+<header>
+  <button class="icon-btn only-narrow" id="filters-toggle" aria-controls="filters" aria-expanded="false">Filters</button>
+  <h1>Project Manifests <small>dependency graph</small></h1>
+  <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="results">
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search modules, authors, groups…  ( / )" autocomplete="off" aria-label="Search modules and groups" aria-controls="results">
+    <div class="results" id="results" role="listbox"></div>
+  </div>
+  <div class="hdr-right">
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-graph" aria-pressed="true">Module Graph</button>
+      <button id="v-groups" aria-pressed="false">Group Graph</button>
+      <button id="v-list" aria-pressed="false">List</button>
+    </div>
+  </div>
+</header>
+<main>
+  <aside id="filters" aria-label="Filters">
+   <div id="mod-controls">
+    <h2>Module type</h2>
+    <div id="f-types"></div>
+    <h2>Repository <span class="mini"><button data-all="repo">all</button><button data-none="repo">none</button></span></h2>
+    <div id="f-repos"></div>
+    <h2>Layout</h2>
+    <div class="row"><label for="sizeby">Size by</label>
+      <select id="sizeby">
+        <option value="loc">Lines of code</option>
+        <option value="in">Number of dependents</option>
+        <option value="none">Same size</option>
+      </select></div>
+    <label class="chk"><input type="checkbox" id="cluster" checked> Cluster by repository</label>
+    <label class="chk"><input type="checkbox" id="hideiso"> Hide modules with no links</label>
+   </div>
+   <div id="grp-controls">
+    <h2>Group graph</h2>
+    <p class="note">Each circle is a group, sized by its number of modules. A line joins two groups when a module in one depends on a module in the other. Thicker lines mean more such links.</p>
+    <div class="row"><label for="gmin">Show</label>
+      <select id="gmin">
+        <option value="1">All connections</option>
+        <option value="3">3 or more links</option>
+        <option value="10">10 or more links</option>
+        <option value="25">25 or more links</option>
+      </select></div>
+    <label class="chk"><input type="checkbox" id="gtags" checked> Include tags without a description</label>
+    <label class="chk"><input type="checkbox" id="giso"> Hide groups with no connections</label>
+   </div>
+    <h2>Groups</h2>
+    <div class="grouplist" id="f-groups"></div>
+  </aside>
+
+  <section id="stage" aria-label="Dependency graph">
+    <svg id="graph" role="img" aria-label="Force-directed graph of module dependencies. Use the List view for a table of the same data."></svg>
+    <svg id="ggraph" role="img" aria-label="Graph of module groups. A line joins two groups when modules in one depend on modules in the other."></svg>
+    <div class="banner" id="banner"><span id="banner-text"></span><button id="banner-clear">Show all</button></div>
+    <div class="hint" id="hint">Scroll to zoom · drag to pan · click a module</div>
+    <div class="stage-ctl">
+      <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="zfit" title="Fit to screen" aria-label="Fit to screen">⤢</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <aside id="panel" aria-live="polite" aria-label="Details"></aside>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script id="graph-data" type="application/json">/*__GRAPH_DATA__*/null</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function () {
+"use strict";
+const DATA = JSON.parse(document.getElementById("graph-data").textContent);
+const REPO_URL = "https://github.com/pavlab-mit/project-manifests";
+
+// ---------------------------------------------------------------- model
+const TYPES = [
+  { key: "MOOS App",              css: "--t-app",   sym: d3.symbolCircle },
+  { key: "Behavior",              css: "--t-bhv",   sym: d3.symbolDiamond },
+  { key: "Library",               css: "--t-lib",   sym: d3.symbolSquare },
+  { key: "Command-line utility",  css: "--t-cli",   sym: d3.symbolTriangle },
+  { key: "GUI tool",              css: "--t-gui",   sym: d3.symbolStar },
+  { key: "Other tool",            css: "--t-other", sym: d3.symbolWye },
+  { key: "Unmanifested library",  css: "--t-ext",   sym: d3.symbolSquare, hollow: true,
+    note: "Referenced in a depends list but has no manifest" },
+  { key: "External dependency",   css: "--t-ext",   sym: d3.symbolCircle, hollow: true,
+    note: "Third-party library or tool" },
+];
+const TYPE = Object.fromEntries(TYPES.map(t => [t.key, t]));
+
+const nodes = DATA.nodes.map(n => Object.assign({}, n));
+const byId = new Map(nodes.map(n => [n.id, n]));
+const links = DATA.links.map(l => ({ s: l.source, t: l.target }));
+nodes.forEach(n => { n.out = []; n.inc = []; });
+links.forEach(l => { byId.get(l.s).out.push(l.t); byId.get(l.t).inc.push(l.s); });
+nodes.forEach(n => {
+  n.out.sort(cmpName); n.inc.sort(cmpName);
+  n.t = TYPE[n.type] || TYPE["Other tool"];
+});
+const groups = DATA.groups;
+const groupByName = new Map(groups.map(g => [g.name, g]));
+const repos = DATA.repos;
+function cmpName(a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); }
+
+function closure(id, dir) {          // all transitive deps ("out") or dependents ("inc")
+  const seen = new Set(), stack = [id];
+  while (stack.length) {
+    for (const x of byId.get(stack.pop())[dir]) if (!seen.has(x) && x !== id) { seen.add(x); stack.push(x); }
+  }
+  return seen;
+}
+
+// ---------------------------------------------------------------- state
+const state = {
+  types: new Set(TYPES.map(t => t.key)),
+  repos: new Set(repos),
+  group: null,        // group shown exclusively ("Show only this group")
+  focusGroup: null,   // group highlighted
+  sel: null,          // selected node id
+  indirect: false,
+  sizeBy: "loc", cluster: true, hideIso: false,
+  view: "modules", sort: { key: "name", dir: 1 },
+};
+
+function isVisible(n) {
+  if (!state.types.has(n.type)) return false;
+  if (n.kind === "module" && !state.repos.has(n.repo)) return false;
+  if (state.group) {
+    const g = groupByName.get(state.group);
+    const inGroup = n.groups && n.groups.includes(state.group);
+    if (!inGroup) {
+      // keep things the group's members depend on, so the picture is complete
+      if (!g.members.some(m => byId.get(m).out.includes(n.id))) return false;
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------- helpers
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (k === "class") e.className = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function swatch(t, size = 12) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("width", size); s.setAttribute("height", size); s.setAttribute("viewBox", "-7 -7 14 14"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", d3.symbol(t.sym, 70)());
+  if (t.hollow) { p.setAttribute("fill", "none"); p.setAttribute("stroke", `var(${t.css})`); p.setAttribute("stroke-width", "1.6"); }
+  else p.setAttribute("fill", `var(${t.css})`);
+  s.append(p); return s;
+}
+const fmt = d3.format(",");
+function nodeChip(id) {
+  const n = byId.get(id);
+  return el("button", { class: "chip", title: n.thumb || n.type, on: { click: () => select(id) } }, swatch(n.t, 11), id);
+}
+function groupChip(name) {
+  return el("button", { class: "chip", on: { click: () => focusGroup(name) } }, name);
+}
+
+// ---------------------------------------------------------------- filters UI
+function countBy(f) { const m = new Map(); nodes.forEach(n => { const k = f(n); if (k) m.set(k, (m.get(k) || 0) + 1); }); return m; }
+const typeCounts = countBy(n => n.type), repoCounts = countBy(n => n.kind === "module" && n.repo);
+
+const fTypes = document.getElementById("f-types");
+const typeBoxes = new Map();
+TYPES.forEach(t => {
+  if (!typeCounts.get(t.key)) return;
+  const cb = el("input", { type: "checkbox", checked: true, on: { change: e => { e.target.checked ? state.types.add(t.key) : state.types.delete(t.key); refresh(); } } });
+  typeBoxes.set(t.key, cb);
+  fTypes.append(el("label", { class: "chk", title: t.note || null }, cb, swatch(t), t.key, el("span", { class: "n" }, typeCounts.get(t.key))));
+});
+const fRepos = document.getElementById("f-repos");
+const repoBoxes = new Map();
+repos.forEach(r => {
+  const cb = el("input", { type: "checkbox", checked: true, on: { change: e => { e.target.checked ? state.repos.add(r) : state.repos.delete(r); refresh(); } } });
+  repoBoxes.set(r, cb);
+  fRepos.append(el("label", { class: "chk" }, cb, r, el("span", { class: "n" }, repoCounts.get(r) || 0)));
+});
+document.querySelector('[data-all="repo"]').onclick = () => { repos.forEach(r => { state.repos.add(r); repoBoxes.get(r).checked = true; }); refresh(); };
+document.querySelector('[data-none="repo"]').onclick = () => { repos.forEach(r => { state.repos.delete(r); repoBoxes.get(r).checked = false; }); refresh(); };
+
+const fGroups = document.getElementById("f-groups");
+const groupBtns = new Map();
+[...groups].sort((a, b) => (b.synopsis ? 1 : 0) - (a.synopsis ? 1 : 0) || cmpName(a.name, b.name)).forEach((g, i, arr) => {
+  if (i > 0 && !g.synopsis && arr[i - 1].synopsis) fGroups.append(el("h2", {}, "Tags"));
+  const b = el("button", { class: g.synopsis ? "" : "minor", on: { click: () => focusGroup(state.focusGroup === g.name ? null : g.name) } },
+    el("span", {}, g.name), el("span", { class: "n" }, g.members.length));
+  groupBtns.set(g.name, b); fGroups.append(b);
+});
+
+document.getElementById("sizeby").onchange = e => { state.sizeBy = e.target.value; applySizes(); renderShapes(); sim.alpha(.3).restart(); };
+document.getElementById("cluster").onchange = e => { state.cluster = e.target.checked; applyForces(); sim.alpha(.8).restart(); setTimeout(fit, 1200); };
+document.getElementById("hideiso").onchange = e => { state.hideIso = e.target.checked; refresh(); };
+document.getElementById("filters-toggle").onclick = e => {
+  const open = document.body.classList.toggle("filters-open"); e.target.setAttribute("aria-expanded", open);
+};
+
+// ---------------------------------------------------------------- graph
+const svg = d3.select("#graph");
+const defs = svg.append("defs");
+[["a-def", "--link"], ["a-out", "--l-out"], ["a-in", "--l-in"]].forEach(([id, c]) =>
+  defs.append("marker").attr("id", id).attr("viewBox", "0 -4 8 8").attr("refX", 8).attr("markerWidth", 6).attr("markerHeight", 6)
+    .attr("orient", "auto").append("path").attr("d", "M0,-4L8,0L0,4").style("fill", `var(${c})`));
+const root = svg.append("g");
+const gRepo = root.append("g"), gLink = root.append("g"), gNode = root.append("g");
+const zoom = d3.zoom().scaleExtent([0.08, 6]).on("zoom", e => {
+  root.attr("transform", e.transform);
+  svg.classed("zoomed", e.transform.k >= 1.5);
+});
+svg.call(zoom).on("dblclick.zoom", null);
+svg.on("click", e => { if (e.target === svg.node()) { clearSel(); } });
+
+let vNodes = [], vLinks = [], linkSel, nodeSel, repoSel;
+const rScale = d3.scaleSqrt().range([4, 22]);
+function applySizes() {
+  const maxLoc = d3.max(nodes, n => n.loc || 0) || 1;
+  const maxIn = d3.max(nodes, n => n.inc.length) || 1;
+  nodes.forEach(n => {
+    if (n.kind !== "module") n.r = state.sizeBy === "in" ? rScale.domain([0, maxIn])(n.inc.length) : 4.5;
+    else if (state.sizeBy === "loc") n.r = n.loc ? rScale.domain([0, maxLoc])(n.loc) : 5;
+    else if (state.sizeBy === "in") n.r = rScale.domain([0, maxIn])(n.inc.length) || 4;
+    else n.r = 6;
+    n.r = Math.max(n.r, 4);
+  });
+}
+applySizes();
+
+// repository cluster anchors: the biggest repo in the middle, the rest on a ring
+const repoOrder = [...repos].sort((a, b) => (repoCounts.get(b) || 0) - (repoCounts.get(a) || 0));
+const anchor = new Map();
+repoOrder.forEach((r, i) => {
+  if (i === 0) return anchor.set(r, [0, 0]);
+  const a = (i - 1) / (repoOrder.length - 1) * 2 * Math.PI - Math.PI / 2;
+  anchor.set(r, [Math.cos(a) * 620, Math.sin(a) * 520]);
+});
+nodes.forEach((n, i) => {   // deterministic start positions near anchors
+  const [ax, ay] = anchor.get(n.repo) || [0, 0];
+  const a = i * 2.399963, rr = 10 + 4 * Math.sqrt(i % 97);
+  n.x = ax + Math.cos(a) * rr; n.y = ay + Math.sin(a) * rr;
+});
+
+const sim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.35)
+  .force("link", d3.forceLink().id(d => d.id).distance(l => 30 + l.source.r + l.target.r).strength(l => 0.6 / Math.min(l.source.out.length + 1, l.target.inc.length + 1)))
+  .force("charge", d3.forceManyBody().strength(n => -40 - n.r * 6).distanceMax(500))
+  .force("collide", d3.forceCollide(n => n.r + 3))
+  .on("tick", ticked);
+function applyForces() {
+  const k = state.cluster ? 0.12 : 0.03;
+  sim.force("x", d3.forceX(n => state.cluster && n.kind === "module" ? anchor.get(n.repo)[0] : 0).strength(n => n.kind === "module" ? k : 0.02));
+  sim.force("y", d3.forceY(n => state.cluster && n.kind === "module" ? anchor.get(n.repo)[1] : 0).strength(n => n.kind === "module" ? k : 0.02));
+}
+applyForces();
+
+function refresh(keepView) {
+  let vis = nodes.filter(isVisible);
+  let ids = new Set(vis.map(n => n.id));
+  vLinks = links.filter(l => ids.has(l.s) && ids.has(l.t));
+  if (state.hideIso) {
+    const linked = new Set(); vLinks.forEach(l => { linked.add(l.s); linked.add(l.t); });
+    vis = vis.filter(n => linked.has(n.id) || n.id === state.sel);
+  }
+  vNodes = vis;
+  const linkObjs = vLinks.map(l => ({ source: l.s, target: l.t, s: l.s, t: l.t }));
+
+  linkSel = gLink.selectAll("line").data(linkObjs, d => d.s + ">" + d.t)
+    .join("line").attr("class", "link").attr("marker-end", "url(#a-def)");
+  nodeSel = gNode.selectAll("g.node").data(vNodes, d => d.id).join(enter => {
+    const g = enter.append("g").attr("class", d => "node" + (d.kind !== "module" ? " ext" : ""));
+    g.append("path");
+    g.append("text").attr("dy", "0.32em");
+    g.on("click", (e, d) => { e.stopPropagation(); select(d.id); })
+      .on("mouseenter", (e, d) => showTip(e, d)).on("mousemove", moveTip).on("mouseleave", hideTip)
+      .call(d3.drag().on("start", dragStart).on("drag", dragged).on("end", dragEnd));
+    return g;
+  });
+  renderShapes();
+
+  const visRepos = repos.filter(r => state.repos.has(r) && vNodes.some(n => n.repo === r));
+  repoSel = gRepo.selectAll("text").data(state.cluster ? visRepos : [], d => d).join("text").attr("class", "repo-label").text(d => d);
+
+  sim.nodes(vNodes);
+  sim.force("link").links(linkObjs);
+  sim.alpha(keepView ? 0.3 : 0.9).restart();
+  updateHighlight();
+  renderList();
+  updateBanner();
+  if (!keepView) { clearTimeout(refresh.t); refresh.t = setTimeout(fit, 900); }
+}
+
+function renderShapes() {
+  nodeSel.select("path")
+    .attr("d", d => d3.symbol(d.t.sym, Math.PI * d.r * d.r * (d.t.sym === d3.symbolStar || d.t.sym === d3.symbolWye ? 1.3 : 1))())
+    .style("fill", d => d.t.hollow ? null : `var(${d.t.css})`);
+  const bigCut = d3.quantile(vNodes.map(n => n.r).sort(d3.ascending), 0.93) || 99;
+  nodeSel.classed("big", d => d.r >= bigCut && d.r > 7 || d.inc.length >= 15);
+  nodeSel.select("text").attr("x", d => d.r + 3).text(d => d.id);
+}
+
+function ticked() {
+  linkSel.each(function (d) {
+    const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y, len = Math.hypot(dx, dy) || 1;
+    const pad = d.target.r + 2.5;
+    this.setAttribute("x1", d.source.x); this.setAttribute("y1", d.source.y);
+    this.setAttribute("x2", d.target.x - dx / len * pad); this.setAttribute("y2", d.target.y - dy / len * pad);
+  });
+  nodeSel.attr("transform", d => `translate(${d.x},${d.y})`);
+  if (repoSel && state.cluster) repoSel.each(function (r) {
+    const ms = vNodes.filter(n => n.repo === r);
+    if (!ms.length) return;
+    this.setAttribute("x", d3.mean(ms, n => n.x));
+    this.setAttribute("y", d3.min(ms, n => n.y - n.r) - 14);
+  });
+}
+
+function dragStart(e, d) { if (!e.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; hideTip(); }
+function dragged(e, d) { d.fx = e.x; d.fy = e.y; }
+function dragEnd(e, d) { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }
+
+function fit(onlyIds) {
+  const pts = (onlyIds ? vNodes.filter(n => onlyIds.has(n.id)) : vNodes);
+  if (!pts.length) return;
+  const box = svg.node().getBoundingClientRect();
+  if (!box.width || !box.height) { state.needFit = true; return; }   // hidden: fit when shown
+  const x0 = d3.min(pts, n => n.x - n.r), x1 = d3.max(pts, n => n.x + n.r);
+  const y0 = d3.min(pts, n => n.y - n.r) - 30, y1 = d3.max(pts, n => n.y + n.r);
+  const k = Math.min(2.2, 0.9 * Math.min(box.width / (x1 - x0 || 1), box.height / (y1 - y0 || 1)));
+  const t = d3.zoomIdentity.translate(box.width / 2, box.height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  svg.transition().duration(600).call(zoom.transform, t);
+}
+function activeZoom() { return state.view === "groups" ? [gsvg, gzoom] : [svg, zoom]; }
+document.getElementById("zin").onclick = () => { const [s, z] = activeZoom(); s.transition().duration(250).call(z.scaleBy, 1.4); };
+document.getElementById("zout").onclick = () => { const [s, z] = activeZoom(); s.transition().duration(250).call(z.scaleBy, 1 / 1.4); };
+document.getElementById("zfit").onclick = () => state.view === "groups" ? gFit() : fit();
+
+// ---------------------------------------------------------------- tooltip
+const tip = document.getElementById("tip");
+function showTip(e, d) {
+  tip.replaceChildren(el("b", {}, d.id), el("div", { class: "m" }, d.type + (d.repo ? " · " + d.repo : "")),
+    d.thumb ? el("div", { style: "margin-top:4px" }, d.thumb.length > 160 ? d.thumb.slice(0, 157) + "…" : d.thumb) : null,
+    el("div", { class: "m", style: "margin-top:4px" }, `${d.out.length} dependencies · ${d.inc.length} dependents`));
+  tip.style.display = "block"; moveTip(e);
+}
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - h - 8) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+// ---------------------------------------------------------------- selection & highlight
+function ensureVisible(n) {
+  let changed = false;
+  if (!state.types.has(n.type)) { state.types.add(n.type); typeBoxes.get(n.type).checked = true; changed = true; }
+  if (n.kind === "module" && !state.repos.has(n.repo)) { state.repos.add(n.repo); repoBoxes.get(n.repo).checked = true; changed = true; }
+  if (state.group && !isVisible(n)) { state.group = null; changed = true; }
+  return changed;
+}
+function select(id) {
+  const n = byId.get(id); if (!n) return;
+  state.sel = id; state.focusGroup = null; gstate.edge = null;
+  if (state.view === "groups") setView("modules");
+  if (ensureVisible(n)) refresh(true);
+  updateHighlight(); renderPanel(); markGroupBtns(); renderListSel(); setHash("m", id);
+  centerOn(n);
+}
+function centerOn(n) {
+  if (state.view !== "modules") return;
+  const wait = () => {
+    const box = svg.node().getBoundingClientRect();
+    const k = Math.max(d3.zoomTransform(svg.node()).k, 0.9);
+    svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2, box.height / 2).scale(k).translate(-n.x, -n.y));
+  };
+  setTimeout(wait, 30);
+}
+function clearSel() {
+  state.sel = null; state.focusGroup = null; gstate.edge = null;
+  updateHighlight(); updateGroupHighlight(); renderPanel(); markGroupBtns(); renderListSel(); setHash();
+}
+function focusGroup(name) {
+  state.sel = null; state.focusGroup = name; gstate.edge = null;
+  if (name) {
+    const g = groupByName.get(name);
+    let changed = false;
+    g.members.forEach(m => { if (ensureVisible(byId.get(m))) changed = true; });
+    if (changed) refresh(true);
+  }
+  updateHighlight(); renderPanel(); markGroupBtns(); renderListSel();
+  name ? setHash("g", name) : setHash();
+  if (name && state.view === "modules") setTimeout(() => fit(new Set(groupByName.get(name).members)), 60);
+  if (state.view === "groups" && name && !gvN.some(n => n.id === name)) {
+    gstate.tags = true; gstate.hideIso = false;
+    document.getElementById("gtags").checked = true; document.getElementById("giso").checked = false;
+    buildGroupGraph(true);
+  }
+  updateGroupHighlight();
+}
+function markGroupBtns() { groupBtns.forEach((b, n) => b.setAttribute("aria-current", n === state.focusGroup || n === state.group)); }
+
+function updateHighlight() {
+  if (!nodeSel) return;
+  let hl = new Set(), outS = new Set(), inS = new Set(), member = new Set();
+  if (state.sel) {
+    const n = byId.get(state.sel);
+    outS = state.indirect ? closure(n.id, "out") : new Set(n.out);
+    inS = state.indirect ? closure(n.id, "inc") : new Set(n.inc);
+    hl = new Set([...outS, ...inS]);
+  } else if (state.focusGroup) {
+    member = new Set(groupByName.get(state.focusGroup).members);
+    // "Show only this group": what the members depend on stays readable
+    if (state.group === state.focusGroup) vNodes.forEach(n => { if (!member.has(n.id)) hl.add(n.id); });
+  }
+  svg.classed("dimmed", !!(state.sel || state.focusGroup));
+  nodeSel.classed("sel", d => d.id === state.sel).classed("hl", d => hl.has(d.id)).classed("member", d => member.has(d.id));
+  // links: highlight the dependency edges inside the highlighted set
+  const sel = state.sel;
+  linkSel.attr("class", d => {
+    if (!sel) return member.size && member.has(d.s) ? "link out" : "link";
+    const isOut = (d.s === sel || outS.has(d.s)) && outS.has(d.t) && (state.indirect || d.s === sel);
+    const isIn = (d.t === sel || inS.has(d.t)) && inS.has(d.s) && (state.indirect || d.t === sel);
+    return isOut ? "link out" : isIn ? "link in" : "link";
+  }).attr("marker-end", function () {
+    const c = this.classList; return c.contains("out") ? "url(#a-out)" : c.contains("in") ? "url(#a-in)" : "url(#a-def)";
+  });
+  linkSel.filter(".out, .in").raise();
+  nodeSel.filter(".sel, .hl, .member").raise();
+}
+
+// ---------------------------------------------------------------- panel
+const panel = document.getElementById("panel");
+function renderPanel() {
+  if (state.sel) return renderNodePanel(byId.get(state.sel));
+  if (gstate.edge) return renderEdgePanel(gstate.edge);
+  if (state.focusGroup) return renderGroupPanel(groupByName.get(state.focusGroup));
+  state.view === "groups" ? renderGroupAbout() : renderAbout();
+}
+function closeBtn() { return el("button", { class: "close", "aria-label": "Close", on: { click: clearSel } }, "×"); }
+
+function renderNodePanel(n) {
+  const kids = [closeBtn(), el("h3", {}, n.id)];
+  kids.push(el("div", { class: "sub" },
+    el("span", { class: "type" }, swatch(n.t), n.type_raw && n.type_raw !== n.type ? `${n.type} (${n.type_raw})` : n.type),
+    n.repo ? el("span", {}, "in ", el("b", {}, n.repo)) : null));
+  if (n.kind !== "module") {
+    kids.push(el("p", { class: "syn muted" }, n.type === "Unmanifested library"
+      ? "This library is listed as a dependency, but no manifest describes it yet."
+      : "A third-party dependency named in one or more manifests."));
+    if (n.spellings && n.spellings.length > 1 || (n.spellings && n.spellings[0] !== n.id))
+      kids.push(el("dl", {}, el("dt", {}, "Written as"), el("dd", {}, n.spellings.join(", "))));
+  } else {
+    if (n.thumb) kids.push(el("p", { class: "thumb" }, n.thumb));
+    if (n.synopsis && n.synopsis !== n.thumb) kids.push(el("p", { class: "syn" }, n.synopsis));
+    const dl = el("dl");
+    const add = (k, v, cls) => { if (v != null && v !== "") dl.append(el("dt", {}, k), el("dd", { class: cls || null }, v)); };
+    add("Author", n.author); add("Contact", n.contact); add("Org", n.org); add("License", n.license);
+    add("Born", n.born);
+    if (n.loc != null) add("Size", `${fmt(n.loc)} lines in ${fmt(n.foc || 0)} files`, "num");
+    if (n.wkyrs != null) add("Effort", `${n.wkyrs} work-years (sloccount estimate)`, "num");
+    if (n.also_in) add("Also listed in", n.also_in.join(", "));
+    kids.push(dl);
+    const lk = el("div", { class: "links" });
+    if (n.doc_url) lk.append(el("a", { href: n.doc_url, target: "_blank", rel: "noopener" }, "Documentation ↗"));
+    if (n.distro && n.distro !== n.doc_url) lk.append(el("a", { href: n.distro, target: "_blank", rel: "noopener" }, "Source ↗"));
+    if (lk.childElementCount) kids.push(lk);
+    if (n.download) kids.push(el("code", { class: "dl" }, n.download));
+    if (n.groups && n.groups.length) kids.push(el("h2", {}, "Groups"), el("div", { class: "chips" }, n.groups.map(groupChip)));
+  }
+  kids.push(el("label", { class: "tog" },
+    el("input", { type: "checkbox", checked: state.indirect, on: { change: e => { state.indirect = e.target.checked; updateHighlight(); renderPanel(); } } }),
+    "Highlight indirect dependencies too"));
+  if (n.kind === "module" || n.out.length) {
+    const all = closure(n.id, "out");
+    kids.push(el("h2", { class: "dep-h" }, el("span", { class: "sw", style: "border-color:var(--l-out)" }), `Depends on (${n.out.length})`));
+    kids.push(n.out.length ? el("div", { class: "chips" }, n.out.map(nodeChip)) : el("div", { class: "muted" }, "No dependencies listed."));
+    if (all.size > n.out.length) kids.push(el("div", { class: "indirect" }, `${all.size} in total including indirect dependencies`));
+  }
+  const allIn = closure(n.id, "inc");
+  kids.push(el("h2", { class: "dep-h" }, el("span", { class: "sw", style: "border-color:var(--l-in)" }), `Used by (${n.inc.length})`));
+  kids.push(n.inc.length ? el("div", { class: "chips" }, n.inc.map(nodeChip)) : el("div", { class: "muted" }, "Nothing in the manifests depends on this."));
+  if (allIn.size > n.inc.length) kids.push(el("div", { class: "indirect" }, `${allIn.size} modules affected in total, counting indirect dependents`));
+  panel.replaceChildren(...kids);
+  panel.scrollTop = 0;
+}
+
+function renderGroupPanel(g) {
+  const kids = [closeBtn(), el("h3", {}, g.name), el("div", { class: "sub" }, `Group · ${g.members.length} modules` + (g.repos.length ? " · defined in " + g.repos.join(", ") : ""))];
+  if (g.synopsis) kids.push(el("p", { class: "syn" }, g.synopsis));
+  else kids.push(el("p", { class: "syn muted" }, "A tag used in module manifests. No group file describes it."));
+  const lk = el("div", { class: "links" });
+  if (g.doc_url) lk.append(el("a", { href: g.doc_url, target: "_blank", rel: "noopener" }, "Documentation ↗"));
+  if (g.distro && g.distro !== g.doc_url) lk.append(el("a", { href: g.distro, target: "_blank", rel: "noopener" }, "Source ↗"));
+  if (lk.childElementCount) kids.push(lk);
+  kids.push(el("div", { class: "links" }, state.view === "groups"
+    ? el("button", { class: "btn", on: { click: () => { setView("modules"); focusGroup(g.name); } } }, "Show its modules in the Module Graph")
+    : el("button", { class: "btn", on: { click: () => { state.group = g.name; refresh(); markGroupBtns(); } } }, "Show only this group")));
+  const conn = gEdgesAll.filter(e => e.a === g.name || e.b === g.name).sort((x, y) => y.w - x.w || cmpName(x.a + x.b, y.a + y.b));
+  kids.push(el("h2", {}, `Connected groups (${conn.length})`));
+  if (conn.length) {
+    kids.push(el("p", { class: "note" }, "Number = module dependency links between the two groups. Click one to see which modules connect them."));
+    kids.push(el("div", { class: "chips" }, conn.map(e => {
+      const other = e.a === g.name ? e.b : e.a;
+      const out = (e.a === g.name ? e.ab : e.ba).length, inn = e.w - out;
+      return el("button", { class: "chip", title: `${out} from ${g.name} to ${other}, ${inn} from ${other} to ${g.name}`, on: { click: () => selectEdge(e) } },
+        other, el("span", { class: "n" }, e.w));
+    })));
+  } else kids.push(el("div", { class: "muted" }, "No module in this group depends on, or is used by, a module in another group."));
+  kids.push(el("h2", {}, "Members"));
+  const byType = d3.group(g.members.map(m => byId.get(m)), n => n.type);
+  TYPES.forEach(t => {
+    const ms = byType.get(t.key); if (!ms) return;
+    kids.push(el("h2", {}, `${t.key} (${ms.length})`), el("div", { class: "chips" }, ms.map(n => nodeChip(n.id))));
+  });
+  panel.replaceChildren(...kids); panel.scrollTop = 0;
+}
+
+function renderAbout() {
+  const nMods = nodes.filter(n => n.kind === "module").length;
+  const kids = [
+    el("h3", {}, "Explore the manifests"),
+    el("p", { class: "syn" }, `${nMods} modules from ${repos.length} repositories, connected by the `, el("code", {}, "depends"),
+      ` lines in their manifests. Each arrow points from a module to something it depends on.`),
+    el("p", { class: "syn muted" }, "Click a module to see what it uses and what uses it. Pick a group on the left to see its members, or search above. Size shows lines of code where a .loc file gives it. Switch to Group Graph for a higher-level view of how the groups connect."),
+    el("h2", {}, "Shapes & colours"),
+    el("div", { class: "legend-links" }, TYPES.filter(t => typeCounts.get(t.key)).map(t => el("div", { class: "chk", style: "cursor:default" }, swatch(t), t.key))),
+    el("h2", {}, "When a module is selected"),
+    el("div", { class: "legend-links" },
+      el("div", { class: "dep-h" }, el("span", { class: "sw", style: "border-color:var(--l-out)" }), "Depends on"),
+      el("div", { class: "dep-h" }, el("span", { class: "sw", style: "border-color:var(--l-in)" }), "Used by")),
+    el("h2", {}, "Most depended-on"),
+    el("div", { class: "chips" }, [...nodes].sort((a, b) => b.inc.length - a.inc.length).slice(0, 10).map(n => nodeChip(n.id))),
+    el("footer", { class: "meta" }, "Built from ", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "pavlab-mit/project-manifests"),
+      DATA.meta && DATA.meta.commit ? ` @ ${DATA.meta.commit}` : "", DATA.meta && DATA.meta.date ? ` (${DATA.meta.date})` : "",
+      ". Add or fix a module by editing its .mfs file."),
+  ];
+  panel.replaceChildren(...kids);
+}
+
+function updateBanner() {
+  const b = document.getElementById("banner");
+  b.classList.toggle("show", !!state.group);
+  document.getElementById("banner-text").textContent = state.group ? `Showing group: ${state.group} (plus what it depends on)` : "";
+}
+document.getElementById("banner-clear").onclick = () => { state.group = null; refresh(); markGroupBtns(); };
+
+// ---------------------------------------------------------------- list view
+const listEl = document.getElementById("list");
+const COLS = [
+  { key: "name", label: "Module", get: n => n.id.toLowerCase() },
+  { key: "type", label: "Type", get: n => n.type },
+  { key: "repo", label: "Repository", get: n => n.repo || "~" },
+  { key: "loc", label: "Lines", num: true, get: n => n.loc ?? -1 },
+  { key: "out", label: "Depends on", num: true, get: n => n.out.length },
+  { key: "inc", label: "Used by", num: true, get: n => n.inc.length },
+  { key: "thumb", label: "Summary", get: n => n.thumb || "" },
+];
+function renderList() {
+  if (state.view !== "list") return;
+  const c = COLS.find(c => c.key === state.sort.key);
+  const rows = [...vNodes].sort((a, b) => d3.ascending(c.get(a), c.get(b)) * state.sort.dir || cmpName(a.id, b.id));
+  const head = el("tr", {}, COLS.map(col => el("th", {
+    class: col.num ? "num" : null, scope: "col",
+    "aria-sort": col.key === state.sort.key ? (state.sort.dir > 0 ? "ascending" : "descending") : null,
+    on: { click: () => { state.sort = { key: col.key, dir: state.sort.key === col.key ? -state.sort.dir : (col.num ? -1 : 1) }; renderList(); } },
+  }, col.label + (col.key === state.sort.key ? (state.sort.dir > 0 ? " ▲" : " ▼") : ""))));
+  const body = el("tbody", {}, rows.map(n => el("tr", { "data-id": n.id, on: { click: () => select(n.id) } },
+    el("td", {}, el("span", { class: "t" }, swatch(n.t, 11), el("b", {}, n.id))),
+    el("td", { class: "nw" }, n.type), el("td", { class: "nw" }, n.repo || "—"),
+    el("td", { class: "num" }, n.loc != null ? fmt(n.loc) : "—"),
+    el("td", { class: "num" }, n.out.length), el("td", { class: "num" }, n.inc.length),
+    el("td", { class: "muted sum" }, n.thumb || ""))));
+  listEl.replaceChildren(el("table", {}, el("caption", { style: "text-align:left;padding:10px;color:var(--ink-2)" }, `${rows.length} shown — click a row for details`), el("thead", {}, head), body));
+  renderListSel();
+}
+function renderListSel() {
+  if (state.view !== "list") return;
+  const mem = state.focusGroup ? new Set(groupByName.get(state.focusGroup).members) : null;
+  listEl.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.id === state.sel || (mem && mem.has(tr.dataset.id))));
+}
+function setView(v) {
+  if (v !== "groups") gstate.edge = null;
+  state.view = v;
+  document.body.dataset.view = v;
+  [["v-graph", "modules"], ["v-groups", "groups"], ["v-list", "list"]].forEach(([id, k]) => document.getElementById(id).setAttribute("aria-pressed", k === v));
+  const hint = document.getElementById("hint");
+  hint.style.display = v === "list" ? "none" : "";
+  hint.textContent = v === "groups" ? "Scroll to zoom · drag to pan · click a group or a line" : "Scroll to zoom · drag to pan · click a module";
+  if (v === "groups") {
+    if (!gstate.built) { gstate.built = true; buildGroupGraph(); } else updateGroupHighlight();
+    if (!state.sel && !state.focusGroup) setHash("raw", "group-graph");
+  } else if (location.hash === "#group-graph") setHash();
+  if (v === "modules" && state.needFit) { state.needFit = false; setTimeout(fit, 30); }
+  renderList(); renderPanel();
+}
+document.getElementById("v-graph").onclick = () => setView("modules");
+document.getElementById("v-groups").onclick = () => setView("groups");
+document.getElementById("v-list").onclick = () => setView("list");
+
+// ---------------------------------------------------------------- search
+const q = document.getElementById("q"), results = document.getElementById("results");
+let hits = [], active = 0;
+function search(s) {
+  s = s.trim().toLowerCase();
+  if (!s) return [];
+  const score = (name, extra) => {
+    const l = name.toLowerCase();
+    if (l === s) return 100; if (l.startsWith(s)) return 80; if (l.includes(s)) return 60;
+    if (extra && extra.toLowerCase().includes(s)) return 20; return 0;
+  };
+  const out = [];
+  nodes.forEach(n => { const sc = score(n.id, [n.thumb, n.author, n.repo].join(" ")); if (sc) out.push({ kind: "node", id: n.id, sc, meta: n.type + (n.repo ? " · " + n.repo : "") }); });
+  groups.forEach(g => { const sc = score(g.name); if (sc) out.push({ kind: "group", id: g.name, sc: sc + 1, meta: `Group · ${g.members.length} modules` }); });
+  return out.sort((a, b) => b.sc - a.sc || cmpName(a.id, b.id)).slice(0, 14);
+}
+function drawResults() {
+  results.replaceChildren(...hits.map((h, i) => el("button", {
+    role: "option", "aria-selected": i === active, on: { mousedown: e => { e.preventDefault(); pick(h); } },
+  }, h.kind === "node" ? swatch(byId.get(h.id).t, 11) : null, el("span", { class: "r-name" }, h.id), el("span", { class: "r-meta" }, h.meta))));
+  results.classList.toggle("open", hits.length > 0);
+  q.setAttribute("aria-expanded", hits.length > 0);
+}
+function pick(h) {
+  q.value = ""; hits = []; drawResults(); q.blur();
+  h.kind === "node" ? select(h.id) : focusGroup(h.id);
+}
+q.addEventListener("input", () => { hits = search(q.value); active = 0; drawResults(); });
+q.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { active = Math.min(active + 1, hits.length - 1); drawResults(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { active = Math.max(active - 1, 0); drawResults(); e.preventDefault(); }
+  else if (e.key === "Enter" && hits[active]) pick(hits[active]);
+  else if (e.key === "Escape") { q.value = ""; hits = []; drawResults(); q.blur(); }
+});
+q.addEventListener("blur", () => setTimeout(() => results.classList.remove("open"), 100));
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  else if (e.key === "Escape" && document.activeElement !== q) clearSel();
+});
+
+// ---------------------------------------------------------------- group graph
+// Two groups are connected when a module in one depends on a module in the other.
+const gEdgesAll = (() => {
+  const m = new Map();
+  links.forEach(l => {
+    const ga = byId.get(l.s).groups || [], gb = byId.get(l.t).groups || [];
+    ga.forEach(a => gb.forEach(b => {
+      if (a === b) return;
+      const [x, y] = cmpName(a, b) < 0 ? [a, b] : [b, a];
+      const k = x + "\u0000" + y;
+      let e = m.get(k);
+      if (!e) m.set(k, e = { a: x, b: y, ab: [], ba: [] });
+      (a === x ? e.ab : e.ba).push([l.s, l.t]);
+    }));
+  });
+  const arr = [...m.values()];
+  arr.forEach(e => { e.w = e.ab.length + e.ba.length; });
+  return arr;
+})();
+const gNodesAll = groups.map(g => ({ id: g.name, g, tag: !g.synopsis, n: g.members.length, deg: 0 }));
+const gById = new Map(gNodesAll.map(n => [n.id, n]));
+gEdgesAll.forEach(e => { gById.get(e.a).deg++; gById.get(e.b).deg++; });
+
+const gstate = { min: 1, tags: true, hideIso: false, edge: null, built: false };
+const gsvg = d3.select("#ggraph");
+const groot = gsvg.append("g"), gEdgeG = groot.append("g"), gNodeG = groot.append("g");
+const gzoom = d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => groot.attr("transform", e.transform));
+gsvg.call(gzoom).on("dblclick.zoom", null);
+gsvg.on("click", e => { if (e.target === gsvg.node()) clearSel(); });
+
+const gr = d3.scaleSqrt().domain([0, d3.max(gNodesAll, n => n.n) || 1]).range([5, 34]);
+const gw = d3.scaleSqrt().domain([1, d3.max(gEdgesAll, e => e.w) || 1]).range([1, 13]);
+gNodesAll.forEach((n, i) => { const a = i * 2.399963, r = 40 * Math.sqrt(i + 1); n.x = Math.cos(a) * r; n.y = Math.sin(a) * r; n.r = gr(n.n); });
+let gvN = [], gvE = [], gNodeSel = null, gEdgeSel = null;
+
+const gsim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.4)
+  .force("link", d3.forceLink().id(d => d.id).distance(e => 110 + e.source.r + e.target.r)
+    .strength(e => Math.min(0.7, 0.1 + Math.log10(e.w) * 0.15)))
+  .force("charge", d3.forceManyBody().strength(n => -900 - n.r * 30).distanceMax(1200))
+  .force("collide", d3.forceCollide(n => n.r + 30).iterations(2))
+  .force("x", d3.forceX(0).strength(0.05)).force("y", d3.forceY(0).strength(0.07))
+  .stop().on("tick", gTicked);
+
+function buildGroupGraph(keep) {
+  let ns = gNodesAll.filter(n => gstate.tags || !n.tag || n.id === state.focusGroup);
+  const ids = new Set(ns.map(n => n.id));
+  gvE = gEdgesAll.filter(e => e.w >= gstate.min && ids.has(e.a) && ids.has(e.b));
+  gvE.forEach(e => { e.source = e.a; e.target = e.b; });
+  if (gstate.hideIso) {
+    const c = new Set(); gvE.forEach(e => { c.add(e.a); c.add(e.b); });
+    ns = ns.filter(n => c.has(n.id) || n.id === state.focusGroup);
+  }
+  gvN = ns;
+
+  gEdgeSel = gEdgeG.selectAll("g.gedge-g").data(gvE, e => e.a + "\u0000" + e.b).join(enter => {
+    const g = enter.append("g").attr("class", "gedge-g");
+    g.append("line").attr("class", "gedge");
+    g.append("line").attr("class", "ghit");
+    g.on("click", (ev, e) => { ev.stopPropagation(); selectEdge(e); })
+      .on("mouseenter", showEdgeTip).on("mousemove", moveTip).on("mouseleave", hideTip);
+    return g;
+  });
+  gEdgeSel.select(".gedge").attr("stroke-width", e => gw(e.w));
+  gEdgeSel.select(".ghit").attr("stroke-width", e => Math.max(12, gw(e.w) + 6));
+
+  gNodeSel = gNodeG.selectAll("g.gnode").data(gvN, n => n.id).join(enter => {
+    const g = enter.append("g").attr("class", n => "gnode" + (n.tag ? " tag" : ""));
+    g.append("circle").attr("r", n => n.r);
+    g.append("text").attr("dy", n => n.r + 14).text(n => n.id);
+    g.on("click", (ev, n) => { ev.stopPropagation(); focusGroup(state.focusGroup === n.id ? null : n.id); })
+      .on("mouseenter", showGroupTip).on("mousemove", moveTip).on("mouseleave", hideTip)
+      .call(d3.drag()
+        .on("start", (ev, d) => { if (!ev.active) gsim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; hideTip(); })
+        .on("drag", (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
+        .on("end", (ev, d) => { if (!ev.active) gsim.alphaTarget(0); d.fx = null; d.fy = null; }));
+    return g;
+  });
+  gNodeSel.classed("big", n => n.n >= 20);
+
+  // Groups with no visible connection sit in tidy rows under the connected ones,
+  // instead of drifting off and shrinking the picture.
+  const linked = new Set(); gvE.forEach(e => { linked.add(e.a); linked.add(e.b); });
+  const live = gvN.filter(n => linked.has(n.id)), lone = gvN.filter(n => !linked.has(n.id)).sort((a, b) => cmpName(a.id, b.id));
+  gsim.nodes(live); gsim.force("link").links(gvE);
+  gsim.alpha(keep ? 0.7 : 1);
+  for (let i = 0; i < (keep ? 200 : 320); i++) gsim.tick();
+  const span = live.length ? [d3.min(live, n => n.x - n.r), d3.max(live, n => n.x + n.r)] : [-400, 400];
+  const top = live.length ? d3.max(live, n => n.y + n.r) + 90 : 0;
+  const cols = Math.max(4, Math.floor((span[1] - span[0]) / 150) + 1), cx = (span[0] + span[1]) / 2;
+  lone.forEach((n, i) => {
+    const row = Math.floor(i / cols), inRow = Math.min(cols, lone.length - row * cols), col = i % cols;
+    n.x = cx + (col - (inRow - 1) / 2) * 150; n.y = top + row * 80; n.vx = n.vy = 0;
+  });
+  gTicked(); gsim.alpha(0.03).restart();
+  setTimeout(gFit, 20);
+  updateGroupHighlight();
+}
+
+function gTicked() {
+  if (!gEdgeSel) return;
+  gEdgeSel.selectAll("line")
+    .attr("x1", e => e.source.x).attr("y1", e => e.source.y)
+    .attr("x2", e => e.target.x).attr("y2", e => e.target.y);
+  gNodeSel.attr("transform", n => `translate(${n.x},${n.y})`);
+}
+
+function gFit() {
+  if (!gvN.length) return;
+  const box = gsvg.node().getBoundingClientRect();
+  if (!box.width) return;
+  const x0 = d3.min(gvN, n => n.x - n.r - 50), x1 = d3.max(gvN, n => n.x + n.r + 50);
+  const y0 = d3.min(gvN, n => n.y - n.r - 10), y1 = d3.max(gvN, n => n.y + n.r + 24);
+  const k = Math.min(1.6, 0.94 * Math.min(box.width / (x1 - x0 || 1), box.height / (y1 - y0 || 1)));
+  gsvg.transition().duration(500).call(gzoom.transform,
+    d3.zoomIdentity.translate(box.width / 2, box.height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+}
+
+function updateGroupHighlight() {
+  if (!gNodeSel) return;
+  const hl = new Set(), he = new Set(), f = state.focusGroup, e0 = gstate.edge;
+  if (f) gvE.forEach(e => { if (e.a === f || e.b === f) { he.add(e); hl.add(e.a); hl.add(e.b); } });
+  else if (e0) { he.add(e0); hl.add(e0.a); hl.add(e0.b); }
+  gsvg.classed("gdim", !!(f || e0));
+  gNodeSel.classed("sel", n => n.id === f || (e0 && (n.id === e0.a || n.id === e0.b))).classed("hl", n => hl.has(n.id));
+  gEdgeSel.classed("hl", e => he.has(e));
+  gEdgeSel.filter(e => he.has(e)).raise();
+  gNodeSel.filter(".sel, .hl").raise();
+}
+
+function selectEdge(e) {
+  state.sel = null; state.focusGroup = null; gstate.edge = e;
+  updateHighlight(); updateGroupHighlight(); renderPanel(); markGroupBtns(); renderListSel(); setHash();
+}
+
+function showGroupTip(ev, n) {
+  tip.replaceChildren(el("b", {}, n.id),
+    el("div", { class: "m" }, `${n.n} modules · connected to ${n.deg} other group${n.deg === 1 ? "" : "s"}`),
+    n.g.synopsis ? el("div", { style: "margin-top:4px" }, n.g.synopsis.length > 160 ? n.g.synopsis.slice(0, 157) + "…" : n.g.synopsis)
+      : el("div", { class: "m", style: "margin-top:4px" }, "Tag without a group description"));
+  tip.style.display = "block"; moveTip(ev);
+}
+function showEdgeTip(ev, e) {
+  tip.replaceChildren(el("b", {}, `${e.a} ↔ ${e.b}`),
+    el("div", { class: "m" }, `${e.w} module dependency link${e.w === 1 ? "" : "s"}`),
+    e.ab.length ? el("div", {}, `${e.a} → ${e.b}: ${e.ab.length}`) : null,
+    e.ba.length ? el("div", {}, `${e.b} → ${e.a}: ${e.ba.length}`) : null);
+  tip.style.display = "block"; moveTip(ev);
+}
+
+function renderEdgePanel(e) {
+  const kids = [closeBtn(), el("h3", {}, `${e.a} ↔ ${e.b}`),
+    el("div", { class: "sub" }, `${e.w} module dependency link${e.w === 1 ? "" : "s"} between these groups`),
+    el("div", { class: "chips", style: "margin-top:10px" }, groupChip(e.a), groupChip(e.b))];
+  const LIMIT = 80;
+  [[e.a, e.b, e.ab], [e.b, e.a, e.ba]].forEach(([from, to, pairs]) => {
+    if (!pairs.length) return;
+    kids.push(el("h2", {}, `${from} depends on ${to} (${pairs.length})`));
+    const sorted = [...pairs].sort((p, q) => cmpName(p[0] + " " + p[1], q[0] + " " + q[1]));
+    kids.push(el("div", { class: "pairs" }, sorted.slice(0, LIMIT).map(([s, t]) =>
+      el("div", { class: "pair" }, nodeChip(s), el("span", { class: "arr", "aria-label": "depends on" }, "→"), nodeChip(t)))));
+    if (sorted.length > LIMIT) kids.push(el("div", { class: "indirect" }, `+ ${sorted.length - LIMIT} more`));
+  });
+  panel.replaceChildren(...kids); panel.scrollTop = 0;
+}
+
+function renderGroupAbout() {
+  const connected = gNodesAll.filter(n => n.deg > 0).length;
+  const legendDot = (filled) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("width", 14); s.setAttribute("height", 14); s.setAttribute("aria-hidden", "true");
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", 7); c.setAttribute("cy", 7); c.setAttribute("r", 5.5);
+    if (filled) c.setAttribute("fill", "var(--accent)"); else { c.setAttribute("fill", "none"); c.setAttribute("stroke", "var(--t-ext)"); c.setAttribute("stroke-width", 1.6); }
+    s.append(c); return s;
+  };
+  const kids = [
+    el("h3", {}, "How the groups connect"),
+    el("p", { class: "syn" }, `${groups.length} groups. ${connected} of them are linked to at least one other group, in ${gEdgesAll.length} connected pairs.`),
+    el("p", { class: "syn muted" }, "A line means a module in one group depends on a module in the other. Click a group to see its connections, or click a line to see the modules behind it. A module can belong to several groups, so the same dependency can count toward more than one line."),
+    el("h2", {}, "Legend"),
+    el("div", { class: "legend-links" },
+      el("div", { class: "chk", style: "cursor:default" }, legendDot(true), "Group with a description"),
+      el("div", { class: "chk", style: "cursor:default" }, legendDot(false), "Tag used in manifests, no description"),
+      el("div", { class: "chk", style: "cursor:default" }, el("span", { class: "gl-line", style: "border-top-width:1px" }), el("span", { class: "gl-line", style: "border-top-width:7px;margin-left:-4px" }), "Few → many dependency links")),
+    el("h2", {}, "Most connected"),
+    el("div", { class: "chips" }, [...gNodesAll].sort((a, b) => b.deg - a.deg || b.n - a.n).slice(0, 10).map(n => el("button", { class: "chip", on: { click: () => focusGroup(n.id) } }, n.id, el("span", { class: "n" }, n.deg)))),
+  ];
+  const iso = gNodesAll.filter(n => !n.deg).map(n => n.id).sort(cmpName);
+  if (iso.length) kids.push(el("h2", {}, `No connections (${iso.length})`), el("div", { class: "chips" }, iso.map(groupChip)));
+  panel.replaceChildren(...kids);
+}
+
+document.getElementById("gmin").onchange = e => { gstate.min = +e.target.value; buildGroupGraph(true); };
+document.getElementById("gtags").onchange = e => { gstate.tags = e.target.checked; buildGroupGraph(true); };
+document.getElementById("giso").onchange = e => { gstate.hideIso = e.target.checked; buildGroupGraph(true); };
+
+// ---------------------------------------------------------------- deep links: #pHelmIvP or #group=Core%20Autonomy
+function setHash(kind, val) {
+  const h = !kind ? "" : kind === "raw" ? "#" + val : kind === "m" ? "#" + encodeURIComponent(val) : "#group=" + encodeURIComponent(val);
+  history.replaceState(null, "", h || location.pathname + location.search);
+}
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return;
+  if (h === "group-graph") { if (state.view !== "groups") setView("groups"); return; }
+  if (h.startsWith("group=")) { if (groupByName.has(h.slice(6))) focusGroup(h.slice(6)); }
+  else if (byId.has(h)) select(h);
+}
+addEventListener("hashchange", readHash);
+
+// ---------------------------------------------------------------- go
+refresh();
+renderPanel();
+if (location.hash === "#group-graph") setView("groups");
+else if (location.hash) setTimeout(readHash, 950);
+})();
+</script>
+</body>
+</html>
