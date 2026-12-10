@@ -1,0 +1,20 @@
+// MEI lines-of-code stats. Generated 2026-12-10 with sloccount (all languages)
+// plus .proto line counts; c2_web browser JavaScript is not counted.
+module=iMOOSGateway, loc=579, foc=5, wkyrs=0.11
+module=iMOOSClient, loc=542, foc=5, wkyrs=0.11
+module=lib_gateway_protobuf, loc=27, foc=1, wkyrs=0.005
+module=gateway_clients, loc=460, foc=9, wkyrs=0.09
+module=iMavlinkBridge, loc=1569, foc=6, wkyrs=0.32
+module=iC2Gateway, loc=8810, foc=38, wkyrs=1.96
+module=lib_c2_protobuf, loc=506, foc=1, wkyrs=0.10
+module=lib_c2_framing, loc=364, foc=3, wkyrs=0.07
+module=c2_web, loc=4965, foc=9, wkyrs=1.08
+module=iTAKBridge, loc=1862, foc=9, wkyrs=0.38
+module=lib_tak_protobuf, loc=99, foc=10, wkyrs=0.02
+module=UMVTool, loc=1342, foc=25, wkyrs=0.27
+module=pDDSBridge, loc=949, foc=14, wkyrs=0.19
+module=pAgent, loc=1313, foc=10, wkyrs=0.27
+module=c2agent, loc=1960, foc=14, wkyrs=0.41
+module=agent_core, loc=1032, foc=15, wkyrs=0.21
+module=lib_posix_comms, loc=869, foc=8, wkyrs=0.17
+module=lib_gateway_tcp, loc=300, foc=6, wkyrs=0.06

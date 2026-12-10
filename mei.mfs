@@ -1,0 +1,388 @@
+//==============================================================
+// Manifest: iMOOSGateway
+//==============================================================
+module   = iMOOSGateway
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Gateway, MOOS External Interface
+thumb    = TCP server that shares MOOS variables with external clients using Protocol Buffers.
+borndate = 221129
+doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
+distro   = moos-ivp-gateway
+download = https://github.com/moos-external-interface/moos-ivp-gateway
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_gateway_tcp, lib_gateway_protobuf
+synopsis = iMOOSGateway is a TCP server on the vehicle. It forwards the
+           MOOS variables you list to connected clients and posts the
+           variables they send back into the MOOSDB. Forward and block
+           lists control what crosses, and heartbeats show link health.
+           Messages are length-delimited Protocol Buffers.
+
+//==============================================================
+// Manifest: iMOOSClient
+//==============================================================
+module   = iMOOSClient
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Gateway, MOOS External Interface
+thumb    = TCP client that connects a vehicle's MOOSDB out to a central Gateway server.
+borndate = 250319
+doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
+distro   = moos-ivp-gateway
+download = https://github.com/moos-external-interface/moos-ivp-gateway
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_gateway_tcp, lib_gateway_protobuf
+synopsis = iMOOSClient works like iMOOSGateway in reverse. The vehicle
+           connects out to a central server instead of listening for
+           clients. Use it when the vehicle sits behind NAT or a
+           firewall. It uses the same Protocol Buffer messages.
+
+//==============================================================
+// Manifest: lib_gateway_protobuf
+//==============================================================
+module   = lib_gateway_protobuf
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Gateway, MOOS External Interface
+thumb    = Protocol Buffer message definitions for the MEI: Gateway wire protocol.
+borndate = 221129
+doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
+distro   = moos-ivp-gateway
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Generated C++ classes for the Gateway wire protocol (v1.0.0,
+           frozen). Used by iMOOSGateway and iMOOSClient on the MOOS side
+           and by protobuf_client and gateway_clients on the client side.
+
+//==============================================================
+// Manifest: gateway_clients
+//==============================================================
+module   = gateway_clients
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Gateway, MOOS External Interface
+thumb    = Python and C++ client libraries and reference clients for MEI: Gateway.
+borndate = 261001
+doc_url  = https://github.com/moos-external-interface/gateway_clients
+distro   = gateway_clients
+download = https://github.com/moos-external-interface/gateway_clients
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_gateway_protobuf
+synopsis = Lets Python and C++ programs that are not ROS 2 read and write
+           MOOS variables through iMOOSGateway. Includes reference
+           clients and a wire protocol document.
+
+//==============================================================
+// Manifest: lib_gateway_tcp
+//==============================================================
+module   = lib_gateway_tcp
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Gateway, MOOS External Interface
+thumb    = Boost.Asio TCP client and server for length-delimited Protocol Buffer messages.
+borndate = 260304
+doc_url  = https://github.com/moos-external-interface/lib_gateway_tcp
+distro   = lib_gateway_tcp
+download = https://github.com/moos-external-interface/lib_gateway_tcp
+license  = Contact MIT TLO (tlo@mit.edu); session code derived from GobySoft NETSIM
+synopsis = The transport under MEI: Gateway, used on both sides: by
+           iMOOSGateway and iMOOSClient on the MOOS side, and by
+           protobuf_client on the ROS 2 side. Versioned in its own
+           repository and bundled as a pinned copy into the Gateway
+           apps and the ROS 2 client.
+
+//==============================================================
+// Manifest: iMavlinkBridge
+//==============================================================
+module   = iMavlinkBridge
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI MAVLink, MOOS External Interface
+thumb    = Backseat interface between the IvP Helm and a MAVLink autopilot (ArduPilot, PX4).
+borndate = 260418
+doc_url  = https://github.com/moos-external-interface/moos-ivp-mavlink/tree/main/src/iMavlinkBridge
+distro   = moos-ivp-mavlink
+download = https://github.com/moos-external-interface/moos-ivp-mavlink
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_geometry, MOOSGeodesy
+synopsis = iMavlinkBridge publishes autopilot telemetry as the standard
+           NAV_* variables. It turns the helm's DESIRED_HEADING and
+           DESIRED_SPEED into MAVLink guided-mode commands over UDP.
+           Commanding is off by default. Arming and mode changes stay
+           manual unless you opt in. If the helm goes stale, the bridge
+           stops the vehicle. Validated on BlueBoat (ArduRover) hardware
+           and in Rover SITL. ArduCopter is validated in SITL only.
+
+//==============================================================
+// Manifest: iC2Gateway
+//==============================================================
+module   = iC2Gateway
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI API, MOOS External Interface
+thumb    = C2 interface for a MOOS vehicle: telemetry out, allowlisted commands in, over TCP/protobuf.
+borndate = 260923
+doc_url  = https://github.com/moos-external-interface/moos-ivp-api/tree/main/src/iC2Gateway
+distro   = moos-ivp-api
+download = https://github.com/moos-external-interface/moos-ivp-api
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_c2_protobuf, lib_c2_framing,
+           lib_posix_comms, MOOSGeodesy
+synopsis = iC2Gateway sends capabilities, navigation state, health,
+           alerts and command status to an external C2. It accepts stop,
+           goto, traverse, loiter, station-keep, convoy, hold, geofence
+           and operator commands. Each command is checked against a
+           per-vehicle allowlist that denies by default. Also supports
+           contact and obstacle injection, a configurable lost-link
+           action, and arm, disarm and mode requests. Design rule: the
+           C2 enables, MOOS decides.
+
+//==============================================================
+// Manifest: lib_c2_protobuf
+//==============================================================
+module   = lib_c2_protobuf
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI API, MOOS External Interface
+thumb    = Protocol Buffer wire contract (c2gateway.v1.Envelope) for MEI: API.
+borndate = 260923
+doc_url  = https://github.com/moos-external-interface/moos-ivp-api
+distro   = moos-ivp-api
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Generated C++ classes from c2_gateway.proto. This is the wire
+           contract between iC2Gateway and every C2 client, including
+           MEI: Agent's c2agent.
+
+//==============================================================
+// Manifest: lib_c2_framing
+//==============================================================
+module   = lib_c2_framing
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI API, MOOS External Interface
+thumb    = Length-prefixed message framing for the MEI: API TCP stream.
+borndate = 260923
+doc_url  = https://github.com/moos-external-interface/moos-ivp-api
+distro   = moos-ivp-api
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Splits the TCP byte stream into whole protobuf messages and
+           adds length prefixes to outgoing messages.
+
+//==============================================================
+// Manifest: c2_web
+//==============================================================
+module   = c2_web
+type     = GUI Utility
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI API, MOOS External Interface
+thumb    = Reference web C2 client for MEI: API, with a map, command tools and an agent chat pane.
+borndate = 261028
+doc_url  = https://github.com/moos-external-interface/moos-ivp-api/tree/main/clients/c2_web
+distro   = moos-ivp-api
+download = https://github.com/moos-external-interface/moos-ivp-api
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_c2_protobuf
+synopsis = A Python server and browser client that connects to one or
+           more iC2Gateway instances. It shows vehicles on a map and
+           sends commands. It also hosts the chat pane used by
+           MEI: Agent's c2agent.
+
+//==============================================================
+// Manifest: lib_posix_comms
+//==============================================================
+module   = lib_posix_comms
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI API, MEI TAK, MOOS External Interface
+thumb    = Non-blocking POSIX socket classes (TCP, TLS, UDP multicast) for the MOOS Iterate() loop.
+borndate = 261021
+doc_url  = https://github.com/moos-external-interface/lib_posix_comms
+distro   = lib_posix_comms
+download = https://github.com/moos-external-interface/lib_posix_comms
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Small socket classes for use inside a MOOS Iterate() loop: a
+           TCP client and server, a TLS client with certificate
+           authentication, and a UDP multicast receiver. No threads, no
+           callbacks, no exceptions. The caller owns the loop. Versioned
+           in its own repository and bundled as a pinned copy into
+           MEI: API and MEI: TAK.
+
+//==============================================================
+// Manifest: iTAKBridge
+//==============================================================
+module   = iTAKBridge
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI TAK, MOOS External Interface
+thumb    = Connects a MOOS vehicle to a TAK Server using Cursor on Target (CoT).
+borndate = 260426
+doc_url  = https://github.com/moos-external-interface/moos-ivp-tak/tree/main/src/iTAKBridge
+distro   = moos-ivp-tak
+download = https://github.com/moos-external-interface/moos-ivp-tak
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_geometry, lib_tak_protobuf,
+           lib_posix_comms, MOOSGeodesy
+synopsis = iTAKBridge publishes the vehicle's position and health as CoT
+           events. It turns what operators send from ATAK or WebTAK into
+           MOOS variables: go-to points, routes, survey regions, Deploy
+           and Stop, joystick control and generic event posts. Contacts
+           from TAK are posted as NODE_REPORTs. Connects by anonymous TCP
+           for outbound-only use, or by mutual TLS for two-way traffic.
+           The joystick has a deadman timer.
+
+//==============================================================
+// Manifest: lib_tak_protobuf
+//==============================================================
+module   = lib_tak_protobuf
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI TAK, MOOS External Interface
+thumb    = Protocol Buffer definitions for TAK messages used by iTAKBridge.
+borndate = 260430
+doc_url  = https://github.com/moos-external-interface/moos-ivp-tak
+distro   = moos-ivp-tak
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Generated C++ classes for the TAK protobuf messages that
+           iTAKBridge sends and receives.
+
+//==============================================================
+// Manifest: UMVTool
+//==============================================================
+module   = UMVTool
+type     = GUI Utility
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI TAK, MOOS External Interface
+thumb    = ATAK plugin that shows MOOS vehicle health and sends deploy and stop commands.
+borndate = 260731
+doc_url  = https://github.com/moos-external-interface/atak-plugins/tree/main/UMVTool
+distro   = atak-plugins
+download = https://github.com/moos-external-interface/atak-plugins
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = ATAK-CIV-SDK
+synopsis = An optional plugin for ATAK. It shows each vehicle's health
+           and sends deploy and stop commands to iTAKBridge from inside
+           ATAK. Built against the ATAK-CIV 5.5.1.8 SDK.
+
+//==============================================================
+// Manifest: pDDSBridge
+//==============================================================
+module   = pDDSBridge
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI DDS, MOOS External Interface
+thumb    = Bridges the MOOSDB and DDS, starting with UMAA MO and SA ICD v6.0 messages.
+borndate = 260716
+doc_url  = https://github.com/moos-external-interface/moos-ivp-dds/tree/main/src/pDDSBridge
+distro   = moos-ivp-dds
+download = https://github.com/moos-external-interface/moos-ivp-dds
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = lib_MOOS, lib_mbutil, lib_apputil, fastdds, fastcdr
+synopsis = pDDSBridge maps UMAA MO ICD v6.0 and SA ICD v6.0 messages onto
+           MOOS variables: global vector control with the full command
+           state machine, plus pose and speed reports. A generic
+           DDS-to-MOOS engine is kept separate from a thin UMAA overlay,
+           so other DDS profiles can reuse it. One binary runs either
+           side of a link, set by ROLE: SERVICE_CONSUMER (autonomy side)
+           or SERVICE_PROVIDER (vehicle side). Runs on Fast DDS today.
+
+//==============================================================
+// Manifest: pAgent
+//==============================================================
+module   = pAgent
+type     = MOOS App
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Agent, MOOS External Interface
+thumb    = Vehicle and fleet monitor with deterministic alert rules and optional LLM summaries.
+borndate = 261123
+doc_url  = https://github.com/moos-external-interface/moos-ivp-agent/tree/main/src/pAgent
+distro   = moos-ivp-agent
+download = https://github.com/moos-external-interface/moos-ivp-agent
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = agent_core, pymoos2, PyYAML
+synopsis = pAgent's alert rules (for example "helm not driving while
+           deployed" or "navigation stale") run every Iterate() with no
+           model and no network, so it works onboard through a lost
+           link. With a model it also posts a one-line status summary
+           and answers operator questions (AGENT_QUERY) for one vehicle
+           or a whole fleet. The model runs off the MOOS thread, so
+           Iterate() never blocks. AGENT_ENABLE=false stops it at once.
+           It is read-only by default. An opt-in write mode may post a
+           rate-limited allowlist of mission-level variables.
+           DESIRED_*, arm, disarm and mode variables can never be
+           allowlisted.
+
+//==============================================================
+// Manifest: c2agent
+//==============================================================
+module   = c2agent
+type     = Command Line Utility
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Agent, MOOS External Interface
+thumb    = LLM assistant for C2 operators that proposes commands through MEI: API, sent only after confirmation.
+borndate = 261123
+doc_url  = https://github.com/moos-external-interface/moos-ivp-agent/tree/main/c2agent
+distro   = moos-ivp-agent
+download = https://github.com/moos-external-interface/moos-ivp-agent
+license  = Contact MIT TLO (tlo@mit.edu)
+depends  = agent_core, lib_c2_protobuf, PyYAML
+synopsis = c2agent watches each vehicle's iC2Gateway as an observer. As
+           an observer it cannot command and does not affect lost-link.
+           It offers its tools over MCP to AI clients such as Claude
+           Code and Codex, or to the chat pane in MEI: API's web C2.
+           Every action (stop, hold, return, goto, traverse, loiter,
+           station-keep, convoy, geofence) becomes a proposal that an
+           operator must confirm. The command then carries that
+           operator's id. It knows which vehicles work as a team and
+           warns before a command would break a team task.
+
+//==============================================================
+// Manifest: agent_core
+//==============================================================
+module   = agent_core
+type     = Library
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+group    = MEI Agent, MOOS External Interface
+thumb    = Shared Python agent loop, model providers, tools and audit log for pAgent and c2agent.
+borndate = 261123
+doc_url  = https://github.com/moos-external-interface/moos-ivp-agent
+distro   = moos-ivp-agent
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = Provider-neutral agent loop used by pAgent and c2agent. Supports
+           Anthropic, OpenAI-compatible and Ollama providers, and keeps
+           an audit log.
+

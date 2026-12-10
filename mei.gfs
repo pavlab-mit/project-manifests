@@ -1,0 +1,134 @@
+//==============================================================
+// Group manifest: MOOS External Interface (organization)
+//==============================================================
+module   = MOOS External Interface
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+synopsis = The MOOS External Interface (MEI) is a suite of small, focused
+  bridges that connect MOOS-IvP autonomy to everything outside the
+  MOOSDB: ROS 2, MAVLink autopilots, command-and-control systems, TAK,
+  DDS/UMAA and AI agents. The MOOSDB is the contract between packages,
+  so they run alone or together and do not depend on each other's code.
+  Commanding is opt-in or allowlisted in every package. Developed at the
+  MIT Department of Mechanical Engineering, Marine Autonomy Lab and AUV
+  Lab. Licensing is through the MIT Technology Licensing Office.
+
+group    = MOOS External Interface
+doc_url  = https://github.com/moos-external-interface
+distro   = https://github.com/moos-external-interface
+license  = Contact MIT TLO (tlo@mit.edu)
+
+//==============================================================
+// Group manifest: MEI Gateway
+//==============================================================
+module   = MEI Gateway
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-gateway
+download = https://github.com/moos-external-interface/moos-ivp-gateway
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: Gateway shares MOOS variables with ROS 2 and other
+           non-MOOS programs over TCP using Protocol Buffers. It holds
+           iMOOSGateway, iMOOSClient, and Python and C++ client libraries
+           (gateway_clients). Wire protocol v1.0.0 is frozen.
+           ROS 2 users connect through protobuf_client, the Gateway's
+           ROS 2 package. It turns MOOS variables into ROS 2 topics and
+           back, with message types in protobuf_client_interfaces.
+           Tested on ROS 2 Humble and Jazzy. Source:
+           https://github.com/moos-external-interface/protobuf_client
+group    = MEI Gateway, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
+
+//==============================================================
+// Group manifest: MEI MAVLink
+//==============================================================
+module   = MEI MAVLink
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-mavlink
+download = https://github.com/moos-external-interface/moos-ivp-mavlink
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: MAVLink makes MOOS-IvP the backseat driver for any
+           MAVLink autopilot (ArduPilot, PX4). The autopilot keeps
+           low-level stabilization and navigation authority.
+group    = MEI MAVLink, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-mavlink
+
+//==============================================================
+// Group manifest: MEI API
+//==============================================================
+module   = MEI API
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-api
+download = https://github.com/moos-external-interface/moos-ivp-api
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: API is a vendor-neutral command-and-control (C2)
+           interface to a MOOS vehicle. Telemetry goes out and validated
+           commands come in, as length-prefixed Protocol Buffers over
+           TCP. Includes iC2Gateway, its protobuf and framing libraries,
+           and a reference web C2 client.
+group    = MEI API, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-api
+
+//==============================================================
+// Group manifest: MEI TAK
+//==============================================================
+module   = MEI TAK
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-tak
+download = https://github.com/moos-external-interface/moos-ivp-tak
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: TAK puts MOOS vehicles on a TAK map (ATAK, WebTAK) and
+           accepts waypoints and routes from TAK users. Includes the
+           vehicle-side iTAKBridge and the optional UMVTool ATAK plugin.
+group    = MEI TAK, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-tak
+
+//==============================================================
+// Group manifest: MEI DDS
+//==============================================================
+module   = MEI DDS
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-dds
+download = https://github.com/moos-external-interface/moos-ivp-dds
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: DDS translates between DDS and MOOS so a MOOS-IvP vehicle
+           can take part in a DDS-based system. The first profile is
+           UMAA. This package is in early development.
+group    = MEI DDS, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-dds
+
+//==============================================================
+// Group manifest: MEI Agent
+//==============================================================
+module   = MEI Agent
+type     = group
+author   = Michael DeFilippo
+contact  = mikedef@mit.edu
+org      = MIT Marine Autonomy Lab, MIT AUV Lab
+distro   = moos-ivp-agent
+download = https://github.com/moos-external-interface/moos-ivp-agent
+license  = Contact MIT TLO (tlo@mit.edu)
+synopsis = MEI: Agent provides AI agents for MOOS-IvP. pAgent monitors
+           vehicles through the MOOSDB and also runs with no model at
+           all. c2agent helps a C2 operator command vehicles through
+           MEI: API, and every command needs operator confirmation.
+           Supported models: Claude, OpenAI, or local open models
+           through Ollama.
+group    = MEI Agent, MOOS External Interface
+doc_url  = https://github.com/moos-external-interface/moos-ivp-agent
