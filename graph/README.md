@@ -5,8 +5,8 @@ manifests, published with GitHub Pages:
 
 **https://pavlab-mit.github.io/project-manifests/**
 
-The page has three views, switched at the top right: **Module Graph**,
-**Group Graph** and **List**. Visitors can:
+The page has four views, switched at the top right: **Module Graph**,
+**Group Graph**, **MIT TLO Graph** and **List**. Visitors can:
 
 - **Explore dependencies.** Click a module to see what it depends on and what
   depends on it. Turn on *Highlight indirect dependencies too* to follow the
@@ -24,6 +24,9 @@ The page has three views, switched at the top right: **Module Graph**,
   connects to, or click a line to list the module dependencies behind it. You
   can hide weak connections, tags without a description, or groups with no
   connections.
+- **See the MIT TLO groups.** The *MIT TLO Graph* works like the Group Graph,
+  but shows only the groups whose group file has a `tlo_ref` field (MIT
+  Technology Licensing Office reference), and the connections between them.
 - **Use a table instead.** The *List* view shows the same data as a sortable
   table.
 
@@ -32,6 +35,23 @@ The page has three views, switched at the top right: **Module Graph**,
 - `https://pavlab-mit.github.io/project-manifests/#pHelmIvP`
 - `https://pavlab-mit.github.io/project-manifests/#group=Core%20Autonomy`
 - `https://pavlab-mit.github.io/project-manifests/#group-graph` (opens the Group Graph)
+- `https://pavlab-mit.github.io/project-manifests/#tlo-graph` (opens the MIT TLO Graph)
+
+## Adding a group to the MIT TLO Graph
+
+Add a `tlo_ref` line to the group's block in its `.gfs` file (or to a
+`type = group` block in an `.mfs` file):
+
+```
+module   = MOOS-IvP-Multi
+type     = group
+...
+tlo_ref  = MOOS-IvP-Multi
+```
+
+Field names are not case-sensitive, so `tlo_ref`, `TLO_REF` and `Tlo_Ref` all
+work. A group with a `tlo_ref` appears in the MIT TLO Graph even if no module
+is tagged with it yet.
 
 ## How it's built
 
@@ -56,6 +76,7 @@ open _site/index.html                   # or xdg-open on Linux
 | `module` | Node name |
 | `type` | Node shape and colour. Spellings are grouped, so `MOOSApp`, `GobyMOOSApp` and `Goby-MOOS App` all count as MOOS App. |
 | `depends` | Arrows. Names that match another manifest link to it, and short forms like `geometry` or `goby/moos` are resolved. Anything else becomes a third-party or unmanifested-library node. Version numbers such as `PCL 1.8.0` are dropped. |
+| `tlo_ref` (in a group block) | Puts the group in the MIT TLO Graph; the value is shown in the group's panel |
 | `group` | Group membership. Descriptions come from `.gfs` files, or from a `type = group` block in an `.mfs`. |
 | `.loc` entries | Lines of code, files and work-years, matched on `name`, `app_name` or `lib_name` |
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOOS-IvP Project Manifests: Dependency Graph</title>
-<meta name="claude:search" content="Interactive dependency graph of the MOOS-IvP project manifests. Explore modules as a force-directed network, switch to a simpler graph of groups and how they connect, or browse a sortable table. Search, filter by module type or repository, and read each module or group in a side panel. Similar to a software dependency explorer or package graph viewer.">
+<meta name="claude:search" content="Interactive dependency graph of the MOOS-IvP project manifests. Explore modules as a force-directed network, switch to a simpler graph of groups and how they connect (or only the groups with an MIT Technology Licensing Office reference), or browse a sortable table. Search, filter by module type or repository, and read each module or group in a side panel. Similar to a software dependency explorer or package graph viewer.">
 <meta name="description" content="Interactive dependency graph of the modules described in the MOOS-IvP project manifests.">
 <style>
 :root {
@@ -85,9 +85,16 @@ aside { background: var(--surface); overflow: auto; min-height: 0; }
 #ggraph:active { cursor: grabbing; }
 body[data-view="list"] #list { display: block; }
 body[data-view="list"] #graph, body[data-view="list"] .stage-ctl { display: none; }
-body[data-view="groups"] #ggraph { display: block; }
-body[data-view="groups"] #graph, body[data-view="groups"] .banner { display: none !important; }
-body[data-view="groups"] #mod-controls, body:not([data-view="groups"]) #grp-controls { display: none; }
+body[data-view="groups"] #ggraph, body[data-view="tlo"] #ggraph { display: block; }
+body[data-view="groups"] #graph, body[data-view="groups"] .banner,
+body[data-view="tlo"] #graph, body[data-view="tlo"] .banner { display: none !important; }
+body[data-view="groups"] #mod-controls, body[data-view="tlo"] #mod-controls { display: none; }
+body:not([data-view="groups"]):not([data-view="tlo"]) #grp-controls { display: none; }
+body[data-view="tlo"] .only-groups, body:not([data-view="tlo"]) .only-tlo { display: none; }
+#gempty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--ink-2); pointer-events: none; }
+#gempty.show { display: flex; }
+#gempty div { max-width: 420px; }
+.tlo-badge { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--axis); border-radius: 4px; padding: 0 4px; color: var(--ink-2); }
 
 /* group graph */
 .gnode circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; cursor: pointer; }
@@ -248,6 +255,7 @@ td .t { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap
     <div class="seg" role="group" aria-label="View">
       <button id="v-graph" aria-pressed="true">Module Graph</button>
       <button id="v-groups" aria-pressed="false">Group Graph</button>
+      <button id="v-tlo" aria-pressed="false">MIT TLO Graph</button>
       <button id="v-list" aria-pressed="false">List</button>
     </div>
   </div>
@@ -270,7 +278,9 @@ td .t { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap
     <label class="chk"><input type="checkbox" id="hideiso"> Hide modules with no links</label>
    </div>
    <div id="grp-controls">
-    <h2>Group graph</h2>
+    <h2 class="only-groups">Group graph</h2>
+    <h2 class="only-tlo">MIT TLO graph</h2>
+    <p class="note only-tlo">Only groups whose group file has a <code>tlo_ref</code> field (MIT Technology Licensing Office reference), and the connections between them.</p>
     <p class="note">Each circle is a group, sized by its number of modules. A line joins two groups when a module in one depends on a module in the other. Thicker lines mean more such links.</p>
     <div class="row"><label for="gmin">Show</label>
       <select id="gmin">
@@ -279,7 +289,7 @@ td .t { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap
         <option value="10">10 or more links</option>
         <option value="25">25 or more links</option>
       </select></div>
-    <label class="chk"><input type="checkbox" id="gtags" checked> Include tags without a description</label>
+    <label class="chk only-groups"><input type="checkbox" id="gtags" checked> Include tags without a description</label>
     <label class="chk"><input type="checkbox" id="giso"> Hide groups with no connections</label>
    </div>
     <h2>Groups</h2>
@@ -288,6 +298,7 @@ td .t { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap
 
   <section id="stage" aria-label="Dependency graph">
     <svg id="graph" role="img" aria-label="Force-directed graph of module dependencies. Use the List view for a table of the same data."></svg>
+    <div id="gempty"><div></div></div>
     <svg id="ggraph" role="img" aria-label="Graph of module groups. A line joins two groups when modules in one depend on modules in the other."></svg>
     <div class="banner" id="banner"><span id="banner-text"></span><button id="banner-clear">Show all</button></div>
     <div class="hint" id="hint">Scroll to zoom · drag to pan · click a module</div>
@@ -432,7 +443,8 @@ const groupBtns = new Map();
 [...groups].sort((a, b) => (b.synopsis ? 1 : 0) - (a.synopsis ? 1 : 0) || cmpName(a.name, b.name)).forEach((g, i, arr) => {
   if (i > 0 && !g.synopsis && arr[i - 1].synopsis) fGroups.append(el("h2", {}, "Tags"));
   const b = el("button", { class: g.synopsis ? "" : "minor", on: { click: () => focusGroup(state.focusGroup === g.name ? null : g.name) } },
-    el("span", {}, g.name), el("span", { class: "n" }, g.members.length));
+    el("span", {}, g.name, g.tlo_ref ? el("span", { class: "tlo-badge", title: "MIT TLO ref: " + g.tlo_ref, style: "margin-left:6px" }, "TLO") : null),
+    el("span", { class: "n" }, g.members.length));
   groupBtns.set(g.name, b); fGroups.append(b);
 });
 
@@ -575,10 +587,11 @@ function fit(onlyIds) {
   const t = d3.zoomIdentity.translate(box.width / 2, box.height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   svg.transition().duration(600).call(zoom.transform, t);
 }
-function activeZoom() { return state.view === "groups" ? [gsvg, gzoom] : [svg, zoom]; }
+function isGroupView(v = state.view) { return v === "groups" || v === "tlo"; }
+function activeZoom() { return isGroupView() ? [gsvg, gzoom] : [svg, zoom]; }
 document.getElementById("zin").onclick = () => { const [s, z] = activeZoom(); s.transition().duration(250).call(z.scaleBy, 1.4); };
 document.getElementById("zout").onclick = () => { const [s, z] = activeZoom(); s.transition().duration(250).call(z.scaleBy, 1 / 1.4); };
-document.getElementById("zfit").onclick = () => state.view === "groups" ? gFit() : fit();
+document.getElementById("zfit").onclick = () => isGroupView() ? gFit() : fit();
 
 // ---------------------------------------------------------------- tooltip
 const tip = document.getElementById("tip");
@@ -606,7 +619,7 @@ function ensureVisible(n) {
 function select(id) {
   const n = byId.get(id); if (!n) return;
   state.sel = id; state.focusGroup = null; gstate.edge = null;
-  if (state.view === "groups") setView("modules");
+  if (isGroupView()) setView("modules");
   if (ensureVisible(n)) refresh(true);
   updateHighlight(); renderPanel(); markGroupBtns(); renderListSel(); setHash("m", id);
   centerOn(n);
@@ -625,6 +638,7 @@ function clearSel() {
   updateHighlight(); updateGroupHighlight(); renderPanel(); markGroupBtns(); renderListSel(); setHash();
 }
 function focusGroup(name) {
+  if (name && state.view === "tlo" && !(groupByName.get(name) || {}).tlo_ref) setView("groups");
   state.sel = null; state.focusGroup = name; gstate.edge = null;
   if (name) {
     const g = groupByName.get(name);
@@ -679,7 +693,7 @@ function renderPanel() {
   if (state.sel) return renderNodePanel(byId.get(state.sel));
   if (gstate.edge) return renderEdgePanel(gstate.edge);
   if (state.focusGroup) return renderGroupPanel(groupByName.get(state.focusGroup));
-  state.view === "groups" ? renderGroupAbout() : renderAbout();
+  state.view === "tlo" ? renderTloAbout() : state.view === "groups" ? renderGroupAbout() : renderAbout();
 }
 function closeBtn() { return el("button", { class: "close", "aria-label": "Close", on: { click: clearSel } }, "×"); }
 
@@ -737,11 +751,16 @@ function renderGroupPanel(g) {
   if (g.doc_url) lk.append(el("a", { href: g.doc_url, target: "_blank", rel: "noopener" }, "Documentation ↗"));
   if (g.distro && g.distro !== g.doc_url) lk.append(el("a", { href: g.distro, target: "_blank", rel: "noopener" }, "Source ↗"));
   if (lk.childElementCount) kids.push(lk);
-  kids.push(el("div", { class: "links" }, state.view === "groups"
+  if (g.tlo_ref) kids.push(el("dl", {}, el("dt", {}, "MIT TLO ref"), el("dd", {}, g.tlo_ref)));
+  kids.push(el("div", { class: "links" }, isGroupView()
     ? el("button", { class: "btn", on: { click: () => { setView("modules"); focusGroup(g.name); } } }, "Show its modules in the Module Graph")
     : el("button", { class: "btn", on: { click: () => { state.group = g.name; refresh(); markGroupBtns(); } } }, "Show only this group")));
-  const conn = gEdgesAll.filter(e => e.a === g.name || e.b === g.name).sort((x, y) => y.w - x.w || cmpName(x.a + x.b, y.a + y.b));
-  kids.push(el("h2", {}, `Connected groups (${conn.length})`));
+  const allConn = gEdgesAll.filter(e => e.a === g.name || e.b === g.name).sort((x, y) => y.w - x.w || cmpName(x.a + x.b, y.a + y.b));
+  const tloView = state.view === "tlo";
+  const conn = tloView ? allConn.filter(e => groupByName.get(e.a).tlo_ref && groupByName.get(e.b).tlo_ref) : allConn;
+  kids.push(el("h2", {}, `${tloView ? "Connected MIT TLO groups" : "Connected groups"} (${conn.length})`));
+  if (tloView && allConn.length > conn.length) kids.push(el("p", { class: "note" }, `${allConn.length - conn.length} more connection${allConn.length - conn.length === 1 ? "" : "s"} to groups without a tlo_ref, shown in the `,
+    el("a", { href: "#group-graph", on: { click: ev => { ev.preventDefault(); const n = g.name; setView("groups"); focusGroup(n); } } }, "Group Graph"), "."));
   if (conn.length) {
     kids.push(el("p", { class: "note" }, "Number = module dependency links between the two groups. Click one to see which modules connect them."));
     kids.push(el("div", { class: "chips" }, conn.map(e => {
@@ -750,7 +769,9 @@ function renderGroupPanel(g) {
       return el("button", { class: "chip", title: `${out} from ${g.name} to ${other}, ${inn} from ${other} to ${g.name}`, on: { click: () => selectEdge(e) } },
         other, el("span", { class: "n" }, e.w));
     })));
-  } else kids.push(el("div", { class: "muted" }, "No module in this group depends on, or is used by, a module in another group."));
+  } else kids.push(el("div", { class: "muted" }, tloView
+    ? "No module in this group depends on, or is used by, a module in another MIT TLO group."
+    : "No module in this group depends on, or is used by, a module in another group."));
   kids.push(el("h2", {}, "Members"));
   const byType = d3.group(g.members.map(m => byId.get(m)), n => n.type);
   TYPES.forEach(t => {
@@ -766,7 +787,7 @@ function renderAbout() {
     el("h3", {}, "Explore the manifests"),
     el("p", { class: "syn" }, `${nMods} modules from ${repos.length} repositories, connected by the `, el("code", {}, "depends"),
       ` lines in their manifests. Each arrow points from a module to something it depends on.`),
-    el("p", { class: "syn muted" }, "Click a module to see what it uses and what uses it. Pick a group on the left to see its members, or search above. Size shows lines of code where a .loc file gives it. Switch to Group Graph for a higher-level view of how the groups connect."),
+    el("p", { class: "syn muted" }, "Click a module to see what it uses and what uses it. Pick a group on the left to see its members, or search above. Size shows lines of code where a .loc file gives it. Switch to Group Graph for a higher-level view of how the groups connect, or MIT TLO Graph for only the groups with an MIT Technology Licensing Office reference."),
     el("h2", {}, "Shapes & colours"),
     el("div", { class: "legend-links" }, TYPES.filter(t => typeCounts.get(t.key)).map(t => el("div", { class: "chk", style: "cursor:default" }, swatch(t), t.key))),
     el("h2", {}, "When a module is selected"),
@@ -824,22 +845,24 @@ function renderListSel() {
   listEl.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.id === state.sel || (mem && mem.has(tr.dataset.id))));
 }
 function setView(v) {
-  if (v !== "groups") gstate.edge = null;
+  if (v !== state.view) gstate.edge = null;
   state.view = v;
   document.body.dataset.view = v;
-  [["v-graph", "modules"], ["v-groups", "groups"], ["v-list", "list"]].forEach(([id, k]) => document.getElementById(id).setAttribute("aria-pressed", k === v));
+  [["v-graph", "modules"], ["v-groups", "groups"], ["v-tlo", "tlo"], ["v-list", "list"]].forEach(([id, k]) => document.getElementById(id).setAttribute("aria-pressed", k === v));
   const hint = document.getElementById("hint");
   hint.style.display = v === "list" ? "none" : "";
-  hint.textContent = v === "groups" ? "Scroll to zoom · drag to pan · click a group or a line" : "Scroll to zoom · drag to pan · click a module";
-  if (v === "groups") {
-    if (!gstate.built) { gstate.built = true; buildGroupGraph(); } else updateGroupHighlight();
-    if (!state.sel && !state.focusGroup) setHash("raw", "group-graph");
-  } else if (location.hash === "#group-graph") setHash();
+  hint.textContent = isGroupView(v) ? "Scroll to zoom · drag to pan · click a group or a line" : "Scroll to zoom · drag to pan · click a module";
+  if (isGroupView(v)) {
+    if (gstate.scope !== v) { gstate.scope = v; buildGroupGraph(); } else updateGroupHighlight();
+    if (!state.sel && !state.focusGroup) setHash("raw", v === "tlo" ? "tlo-graph" : "group-graph");
+  } else if (location.hash === "#group-graph" || location.hash === "#tlo-graph") setHash();
+  updateGroupEmpty();
   if (v === "modules" && state.needFit) { state.needFit = false; setTimeout(fit, 30); }
   renderList(); renderPanel();
 }
 document.getElementById("v-graph").onclick = () => setView("modules");
 document.getElementById("v-groups").onclick = () => setView("groups");
+document.getElementById("v-tlo").onclick = () => setView("tlo");
 document.getElementById("v-list").onclick = () => setView("list");
 
 // ---------------------------------------------------------------- search
@@ -855,7 +878,7 @@ function search(s) {
   };
   const out = [];
   nodes.forEach(n => { const sc = score(n.id, [n.thumb, n.author, n.repo].join(" ")); if (sc) out.push({ kind: "node", id: n.id, sc, meta: n.type + (n.repo ? " · " + n.repo : "") }); });
-  groups.forEach(g => { const sc = score(g.name); if (sc) out.push({ kind: "group", id: g.name, sc: sc + 1, meta: `Group · ${g.members.length} modules` }); });
+  groups.forEach(g => { const sc = score(g.name, g.tlo_ref || ""); if (sc) out.push({ kind: "group", id: g.name, sc: sc + 1, meta: `Group · ${g.members.length} modules` + (g.tlo_ref ? " · MIT TLO" : "") }); });
   return out.sort((a, b) => b.sc - a.sc || cmpName(a.id, b.id)).slice(0, 14);
 }
 function drawResults() {
@@ -905,7 +928,7 @@ const gNodesAll = groups.map(g => ({ id: g.name, g, tag: !g.synopsis, n: g.membe
 const gById = new Map(gNodesAll.map(n => [n.id, n]));
 gEdgesAll.forEach(e => { gById.get(e.a).deg++; gById.get(e.b).deg++; });
 
-const gstate = { min: 1, tags: true, hideIso: false, edge: null, built: false };
+const gstate = { min: 1, tags: true, hideIso: false, edge: null, scope: null };
 const gsvg = d3.select("#ggraph");
 const groot = gsvg.append("g"), gEdgeG = groot.append("g"), gNodeG = groot.append("g");
 const gzoom = d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => groot.attr("transform", e.transform));
@@ -926,7 +949,9 @@ const gsim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.4)
   .stop().on("tick", gTicked);
 
 function buildGroupGraph(keep) {
-  let ns = gNodesAll.filter(n => gstate.tags || !n.tag || n.id === state.focusGroup);
+  let ns = state.view === "tlo"
+    ? gNodesAll.filter(n => n.g.tlo_ref)                                    // MIT TLO Graph
+    : gNodesAll.filter(n => gstate.tags || !n.tag || n.id === state.focusGroup);
   const ids = new Set(ns.map(n => n.id));
   gvE = gEdgesAll.filter(e => e.w >= gstate.min && ids.has(e.a) && ids.has(e.b));
   gvE.forEach(e => { e.source = e.a; e.target = e.b; });
@@ -1078,6 +1103,34 @@ document.getElementById("gmin").onchange = e => { gstate.min = +e.target.value; 
 document.getElementById("gtags").onchange = e => { gstate.tags = e.target.checked; buildGroupGraph(true); };
 document.getElementById("giso").onchange = e => { gstate.hideIso = e.target.checked; buildGroupGraph(true); };
 
+const tloGroups = gNodesAll.filter(n => n.g.tlo_ref);
+function updateGroupEmpty() {
+  const box = document.getElementById("gempty");
+  const empty = state.view === "tlo" && !tloGroups.length;
+  box.classList.toggle("show", empty);
+  if (empty) box.firstChild.textContent = "No group has a tlo_ref field yet. Add a line such as \"tlo_ref = MyProject\" to a group's block in its .gfs file and it will appear here.";
+}
+
+function renderTloAbout() {
+  const ids = new Set(tloGroups.map(n => n.id));
+  const pairs = gEdgesAll.filter(e => ids.has(e.a) && ids.has(e.b));
+  const kids = [el("h3", {}, "MIT TLO groups"),
+    el("p", { class: "syn" }, tloGroups.length
+      ? `${tloGroups.length} group${tloGroups.length === 1 ? " has" : "s have"} an MIT Technology Licensing Office reference, with ${pairs.length} connection${pairs.length === 1 ? "" : "s"} between them.`
+      : "No group has an MIT Technology Licensing Office reference yet."),
+    el("p", { class: "syn muted" }, "A group appears here when its block in a .gfs file includes a tlo_ref field. Field names are not case-sensitive, so tlo_ref, TLO_REF and Tlo_Ref all count. A line means a module in one group depends on a module in the other.")];
+  if (tloGroups.length === 1) kids.push(el("p", { class: "syn muted" }, "Connections will show here once a second group has a tlo_ref."));
+  if (tloGroups.length) {
+    kids.push(el("h2", {}, "Groups and their TLO reference"));
+    const dl = el("dl");
+    [...tloGroups].sort((a, b) => cmpName(a.id, b.id)).forEach(n => dl.append(
+      el("dt", {}, el("button", { class: "chip", on: { click: () => focusGroup(n.id) } }, n.id)),
+      el("dd", { style: "align-self:center" }, n.g.tlo_ref)));
+    kids.push(dl);
+  }
+  panel.replaceChildren(...kids);
+}
+
 // ---------------------------------------------------------------- deep links: #pHelmIvP or #group=Core%20Autonomy
 function setHash(kind, val) {
   const h = !kind ? "" : kind === "raw" ? "#" + val : kind === "m" ? "#" + encodeURIComponent(val) : "#group=" + encodeURIComponent(val);
@@ -1087,6 +1140,7 @@ function readHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
   if (h === "group-graph") { if (state.view !== "groups") setView("groups"); return; }
+  if (h === "tlo-graph") { if (state.view !== "tlo") setView("tlo"); return; }
   if (h.startsWith("group=")) { if (groupByName.has(h.slice(6))) focusGroup(h.slice(6)); }
   else if (byId.has(h)) select(h);
 }
@@ -1096,6 +1150,7 @@ addEventListener("hashchange", readHash);
 refresh();
 renderPanel();
 if (location.hash === "#group-graph") setView("groups");
+else if (location.hash === "#tlo-graph") setView("tlo");
 else if (location.hash) setTimeout(readHash, 950);
 })();
 </script>

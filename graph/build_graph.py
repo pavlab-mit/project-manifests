@@ -185,7 +185,7 @@ def build(root):
     def add_group(b, repo):
         g = group_info.setdefault(norm_key(b["module"]), {
             "name": b["module"], "repos": [], "synopsis": "",
-            "doc_url": None, "distro": None, "author": "", "org": ""})
+            "doc_url": None, "distro": None, "author": "", "org": "", "tlo_ref": ""})
         if repo not in g["repos"]:
             g["repos"].append(repo)
         for k in ("synopsis", "author", "org"):
@@ -193,6 +193,10 @@ def build(root):
                 g[k] = b[k]
         g["doc_url"] = g["doc_url"] or safe_url(b.get("doc_url"))
         g["distro"] = g["distro"] or safe_url(b.get("distro"))
+        # Optional MIT Technology Licensing Office reference. Field names are
+        # read case-insensitively, so tlo_ref, TLO_REF and Tlo_Ref all work.
+        if not g["tlo_ref"] and (b.get("tlo_ref") or "").strip():
+            g["tlo_ref"] = b["tlo_ref"].strip()
         # A group block's own 'group =' line names the tag(s) modules use for it.
         # When it lists several tags, the one contained in the group's own
         # name is its identity (e.g. "Hydroman" for "Hydroman_Toolbox").
@@ -289,7 +293,19 @@ def build(root):
             "name": gname, "members": sorted(members, key=str.lower),
             "synopsis": info.get("synopsis", ""), "doc_url": info.get("doc_url"),
             "distro": info.get("distro"), "repos": info.get("repos", []),
+            "tlo_ref": info.get("tlo_ref") or None,
         })
+    # A group with a TLO reference is listed even before any module is tagged with it.
+    listed = {norm_key(g["name"]) for g in groups_out}
+    for info in {id(v): v for v in group_info.values()}.values():
+        if info.get("tlo_ref") and norm_key(info["name"]) not in listed:
+            listed.add(norm_key(info["name"]))
+            groups_out.append({
+                "name": info["name"], "members": [], "synopsis": info.get("synopsis", ""),
+                "doc_url": info.get("doc_url"), "distro": info.get("distro"),
+                "repos": info.get("repos", []), "tlo_ref": info["tlo_ref"],
+            })
+    groups_out.sort(key=lambda g: g["name"].lower())
 
     nodes = mods + sorted(externals.values(), key=lambda e: e["id"].lower())
     for n in nodes:
