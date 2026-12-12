@@ -36,3 +36,4 @@ synopsis = MOOS-IvP-Multi is a suite of C++ MOOS applications, IvP
 group    = MOOS-IvP-Multi
 distro   = moos-ivp-multi (MIT Marine Autonomy Lab, non-public)
 doc_url  = https://painetyler.github.io/moos-ivp-multi/
+tlo_ref  = MOOS-IvP-Multi
