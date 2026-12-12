@@ -14,7 +14,6 @@ group    = ALog Toolbox
 doc_url  = https://oceanai.mit.edu/ivpman/alog
 distro   = https://github.com/moos-ivp/moos-ivp.git
 
-
 //====================================================================
 module   = IvP Benchmark
 type     = group
