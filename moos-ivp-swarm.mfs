@@ -22,7 +22,7 @@ consolidates this information to generate appcasting output which may
 be useful for debugging and monitoring a mission.
 
 tlo_ref  = D-00001464
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 group    = SwarmBox
 borndate = 181202
 doc_url  = https://oceanai.mit.edu/swarmbox/apps/pTaskManager
@@ -51,7 +51,7 @@ synopsis = The pMediator application is a tool for mediating messages
   messages and ensuring that no incoming message is posted twice.
 
 tlo_ref  = D-00001464
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 group    = SwarmBox
 borndate = 220214
 doc_url  = https://oceanai.mit.edu/swarmbox/apps/pMediator
@@ -75,7 +75,7 @@ synopsis = The pEncircle app works in conjuction with the Helm Loiter
   contacts and is capable of receiving commands to adjust the applied
   algorithm.
 
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 group    = SwarmBox
 borndate = 170327
 doc_url  = https://oceanai.mit.edu/swarmbox/apps/pEncircle
@@ -95,7 +95,7 @@ borndate = 211108
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = The Muster behavior drives the vehicle toward a convex
   polygon and works in cooperation with other vehicles, presumably
@@ -117,7 +117,7 @@ borndate = 211110
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = The TaskMuster behavior is of type IvPTaskBehavior, meaning
   its sole job is to generate a bid to a collaborative auction and
@@ -137,7 +137,7 @@ borndate = 181205
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = The TaskWaypoint behavior is of type IvPTaskBehavior,
   meaning its sole job is to generate a bid to a collaborative auction
@@ -159,7 +159,7 @@ borndate = 201219
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = The TaskConvoy behavior is of type IvPTaskBehavior, meaning
   its sole job is to generate a bid to a collaborative auction and
@@ -183,7 +183,7 @@ borndate = 211114
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = Analyze set of vehicle alog files for mission task info.
   Normally the alog file for all vehicle are passed as
@@ -211,7 +211,8 @@ borndate = 190919
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
+
 
 synopsis = This library holds key classes and utilities for supporting
   several apps and behaviors based on the Voronoi family of algorithms. 
@@ -230,7 +231,7 @@ borndate = 200103
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = The uFldTaskMonitor application is used for providing a
   shore-side appcasting summary of tasks that have been received by
@@ -254,7 +255,7 @@ borndate = 200119
 doc_url  = https://oceanai.mit.edu/swarmbox/apps/pFldVoronoi
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = A shoreside tool maintaining a current state of all
   vehicles reporting node reports to the shoreside. It will repeatedly
@@ -275,7 +276,7 @@ borndate = 181205
 doc_url  = Pending
 license  = Non-public
 group    = SwarmBox
-distro   = moos-ivp.org
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 
 synopsis = This library holds the IvPTaskBehavior superclass of all
   helm task behaviors, as well as the MissionTask core data structure

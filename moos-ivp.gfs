@@ -91,9 +91,9 @@ org      = MIT
 synopsis = This group contains all modules in the MOOS-IvP release. All
   MOOS apps, all behaviors, all command line utilities and all libraries.
 
-group    = MOOS-IvP  
+group    = MOOS-IvP
+tlo_ref  = MIT Case No. 24540 "MOOS-IvP Marine Autonomy Software" by MIT authors Michael Benjamin, Paul Newman
 doc_url  = https://oceanai.mit.edu/ivpman/
-download = git clone https://github.com/moos-ivp/moos-ivp.git
 distro   = https://github.com/moos-ivp/moos-ivp.git
 
 //====================================================================

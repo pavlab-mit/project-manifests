@@ -16,8 +16,9 @@ synopsis = The Swarm Toolbox is a collection of robot applications,
   behaviors based on a new IvPTaskBehavior superclass, and a family of
   distributed coverage algorithms based on Voronoi decompositions of
   collaborators. 
-  
+
+tlo_ref  = MIT Case No. 26916 "Swarm Autonomy Toolbox" by Michael Benjamin 
 group    = SwarmBox
-distro   = MIT Pavlab Development Code (password required)
+distro   = https://github.com/pavlab-mit/moos-ivp-swarm (MIT Pavlab Devel Code, password required)
 doc_url  = http://oceanai.mit.edu/ivpman
-download = https://github.com/pavlab-mit/moos-ivp-swarm
+download = 
