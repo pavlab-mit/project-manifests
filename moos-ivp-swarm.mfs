@@ -21,6 +21,7 @@ and TASK_STATE status messages produced by local task behaviors. It
 consolidates this information to generate appcasting output which may
 be useful for debugging and monitoring a mission.
 
+tlo_ref  = D-00001464
 distro   = moos-ivp.org
 group    = SwarmBox
 borndate = 181202
@@ -49,6 +50,7 @@ synopsis = The pMediator application is a tool for mediating messages
   incoming messages involves both sending return acknowledgement
   messages and ensuring that no incoming message is posted twice.
 
+tlo_ref  = D-00001464
 distro   = moos-ivp.org
 group    = SwarmBox
 borndate = 220214
