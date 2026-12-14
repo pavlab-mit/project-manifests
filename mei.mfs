@@ -13,6 +13,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
 distro   = moos-ivp-gateway
 download = https://github.com/moos-external-interface/moos-ivp-gateway
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27027 "MEI: Gateway" by Michael DeFilippo
 depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_gateway_tcp, lib_gateway_protobuf
 synopsis = iMOOSGateway is a TCP server on the vehicle. It forwards the
            MOOS variables you list to connected clients and posts the
@@ -35,6 +36,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
 distro   = moos-ivp-gateway
 download = https://github.com/moos-external-interface/moos-ivp-gateway
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27027 "MEI: Gateway" by Michael DeFilippo
 depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_gateway_tcp, lib_gateway_protobuf
 synopsis = iMOOSClient works like iMOOSGateway in reverse. The vehicle
            connects out to a central server instead of listening for
@@ -55,6 +57,7 @@ borndate = 221129
 doc_url  = https://github.com/moos-external-interface/moos-ivp-gateway
 distro   = moos-ivp-gateway
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27027 "MEI: Gateway" by Michael DeFilippo
 synopsis = Generated C++ classes for the Gateway wire protocol (v1.0.0,
            frozen). Used by iMOOSGateway and iMOOSClient on the MOOS side
            and by protobuf_client and gateway_clients on the client side.
@@ -74,6 +77,7 @@ doc_url  = https://github.com/moos-external-interface/gateway_clients
 distro   = gateway_clients
 download = https://github.com/moos-external-interface/gateway_clients
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27027 "MEI: Gateway" by Michael DeFilippo
 depends  = lib_gateway_protobuf
 synopsis = Lets Python and C++ programs that are not ROS 2 read and write
            MOOS variables through iMOOSGateway. Includes reference
@@ -115,6 +119,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-mavlink/tree/main
 distro   = moos-ivp-mavlink
 download = https://github.com/moos-external-interface/moos-ivp-mavlink
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27655 "MEI: MAVLink" by Michael DeFilippo
 depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_geometry, MOOSGeodesy
 synopsis = iMavlinkBridge publishes autopilot telemetry as the standard
            NAV_* variables. It turns the helm's DESIRED_HEADING and
@@ -139,6 +144,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-api/tree/main/src
 distro   = moos-ivp-api
 download = https://github.com/moos-external-interface/moos-ivp-api
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27657 "MEI: API" by Michael DeFilippo
 depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_c2_protobuf, lib_c2_framing,
            lib_posix_comms, MOOSGeodesy
 synopsis = iC2Gateway sends capabilities, navigation state, health,
@@ -164,6 +170,7 @@ borndate = 260923
 doc_url  = https://github.com/moos-external-interface/moos-ivp-api
 distro   = moos-ivp-api
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27657 "MEI: API" by Michael DeFilippo
 synopsis = Generated C++ classes from c2_gateway.proto. This is the wire
            contract between iC2Gateway and every C2 client, including
            MEI: Agent's c2agent.
@@ -182,6 +189,7 @@ borndate = 260923
 doc_url  = https://github.com/moos-external-interface/moos-ivp-api
 distro   = moos-ivp-api
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27657 "MEI: API" by Michael DeFilippo
 synopsis = Splits the TCP byte stream into whole protobuf messages and
            adds length prefixes to outgoing messages.
 
@@ -200,6 +208,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-api/tree/main/cli
 distro   = moos-ivp-api
 download = https://github.com/moos-external-interface/moos-ivp-api
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27657 "MEI: API" by Michael DeFilippo
 depends  = lib_c2_protobuf
 synopsis = A Python server and browser client that connects to one or
            more iC2Gateway instances. It shows vehicles on a map and
@@ -243,6 +252,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-tak/tree/main/src
 distro   = moos-ivp-tak
 download = https://github.com/moos-external-interface/moos-ivp-tak
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27656 "MEI: Team Awareness Kit" by Michael DeFilippo
 depends  = lib_MOOS, lib_mbutil, lib_apputil, lib_geometry, lib_tak_protobuf,
            lib_posix_comms, MOOSGeodesy
 synopsis = iTAKBridge publishes the vehicle's position and health as CoT
@@ -267,6 +277,7 @@ borndate = 260430
 doc_url  = https://github.com/moos-external-interface/moos-ivp-tak
 distro   = moos-ivp-tak
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27656 "MEI: Team Awareness Kit" by Michael DeFilippo
 synopsis = Generated C++ classes for the TAK protobuf messages that
            iTAKBridge sends and receives.
 
@@ -285,6 +296,7 @@ doc_url  = https://github.com/moos-external-interface/atak-plugins/tree/main/UMV
 distro   = atak-plugins
 download = https://github.com/moos-external-interface/atak-plugins
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27656 "MEI: Team Awareness Kit" by Michael DeFilippo
 depends  = ATAK-CIV-SDK
 synopsis = An optional plugin for ATAK. It shows each vehicle's health
            and sends deploy and stop commands to iTAKBridge from inside
@@ -329,6 +341,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-agent/tree/main/s
 distro   = moos-ivp-agent
 download = https://github.com/moos-external-interface/moos-ivp-agent
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27703 "MEI: AI Agent" by Michael DeFilippo
 depends  = agent_core, pymoos2, PyYAML
 synopsis = pAgent's alert rules (for example "helm not driving while
            deployed" or "navigation stale") run every Iterate() with no
@@ -357,6 +370,7 @@ doc_url  = https://github.com/moos-external-interface/moos-ivp-agent/tree/main/c
 distro   = moos-ivp-agent
 download = https://github.com/moos-external-interface/moos-ivp-agent
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27703 "MEI: AI Agent" by Michael DeFilippo
 depends  = agent_core, lib_c2_protobuf, PyYAML
 synopsis = c2agent watches each vehicle's iC2Gateway as an observer. As
            an observer it cannot command and does not affect lost-link.
@@ -382,6 +396,7 @@ borndate = 261123
 doc_url  = https://github.com/moos-external-interface/moos-ivp-agent
 distro   = moos-ivp-agent
 license  = Contact MIT TLO (tlo@mit.edu)
+tlo_ref  = MIT Case No. 27703 "MEI: AI Agent" by Michael DeFilippo
 synopsis = Provider-neutral agent loop used by pAgent and c2agent. Supports
            Anthropic, OpenAI-compatible and Ollama providers, and keeps
            an audit log.
